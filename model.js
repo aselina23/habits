@@ -1,0 +1,51 @@
+/* Pure domain functions shared by the interface and browser checks. */
+(function (root) {
+  'use strict';
+  const COLORS = ['violet', 'blue', 'green', 'orange'];
+  function dateKey(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+  function weekDates(today, offset = 0) {
+    const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+    monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7 + offset * 7);
+    return Array.from({length: 7}, (_, i) => {
+      const date = new Date(monday);
+      date.setDate(date.getDate() + i);
+      return date;
+    });
+  }
+  function normalizeName(value) { return value.normalize('NFC').trim().replace(/\s+/gu, ' '); }
+  function addHabit(habits, name, color, id) {
+    name = normalizeName(name);
+    if (!name || Array.from(name).length > 60) throw new Error('Введите название от 1 до 60 символов.');
+    if (habits.some(h => normalizeName(h.name).toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'))) throw new Error('Такая привычка уже есть. Выберите другое название.');
+    if (!COLORS.includes(color)) throw new Error('Выберите цвет привычки.');
+    return [...habits, {id, name, color, days: []}];
+  }
+  function validDate(key) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+    const d = new Date(`${key}T12:00:00`);
+    return !Number.isNaN(d.getTime()) && dateKey(d) === key;
+  }
+  function validateData(value) {
+    if (!Array.isArray(value)) throw new Error('Неверный формат сохранённых данных.');
+    const ids = new Set(), names = new Set();
+    for (const h of value) {
+      if (!h || typeof h.id !== 'string' || !h.id || ids.has(h.id) || typeof h.name !== 'string' || !h.name.trim() || Array.from(h.name).length > 60 || !COLORS.includes(h.color) || !Array.isArray(h.days) || !h.days.every(d => typeof d === 'string' && validDate(d)) || new Set(h.days).size !== h.days.length) throw new Error('Сохранённые данные повреждены.');
+      const name = normalizeName(h.name).toLocaleLowerCase('ru');
+      if (names.has(name)) throw new Error('В сохранённых данных есть повторяющиеся привычки.');
+      ids.add(h.id); names.add(name);
+    }
+    return value;
+  }
+  function toggleDay(habits, id, day, today) {
+    if (!validDate(day) || day > today) throw new Error('Будущие даты отмечать нельзя.');
+    return habits.map(h => h.id === id ? {...h, days:h.days.includes(day) ? h.days.filter(d => d !== day) : [...h.days,day]} : h);
+  }
+  function progress(habits, day) {
+    const completed = habits.filter(h => h.days.includes(day)).length;
+    return {completed, total:habits.length, percent:habits.length ? Math.round(completed / habits.length * 100) : 0};
+  }
+  function deleteHabit(habits, id) { return habits.filter(h => h.id !== id); }
+  root.HabitModel = {COLORS, dateKey, weekDates, addHabit, validateData, toggleDay, progress, deleteHabit};
+})(globalThis);

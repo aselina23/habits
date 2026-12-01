@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f7f9">
+  <title>Ритм — трекер привычек</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./" aria-label="Ритм — главная"><span class="brand-icon">р<span>•</span></span>ритм</a>
+    <div class="workspace-label">ЛИЧНОЕ ПРОСТРАНСТВО</div>
+    <a class="nav-item active" href="#habits"><span aria-hidden="true">▦</span> Мои привычки <span class="nav-count" id="nav-count">0</span></a>
+    <div class="sidebar-note"><span class="note-icon" aria-hidden="true">✦</span><strong>Маленькие шаги.<br>Большие перемены.</strong><p>Не обязательно идеально.<br>Достаточно продолжать.</p><div class="note-line"></div></div>
+    <div class="local-note"><span class="local-dot"></span> Данные только в этом браузере</div>
+  </aside>
+  <main id="habits">
+    <header class="topbar"><span>Мои привычки <span class="breadcrumb">/ Обзор</span></span><span class="today-date" id="today-date"></span></header>
+    <div class="content">
+      <section class="heading"><div><div class="eyebrow">КАЖДЫЙ ДЕНЬ ИМЕЕТ ЗНАЧЕНИЕ</div><h1>Поймай свой ритм<span>.</span></h1><p>Создавай привычки, к которым хочется возвращаться.</p></div><button class="primary" id="open-add"><span aria-hidden="true">＋</span> Новая привычка</button></section>
+      <div id="storage-warning" class="warning" role="alert" hidden></div>
+      <section class="stats" aria-label="Прогресс за сегодня">
+        <article class="stat-card"><div class="stat-label">Всего привычек <span class="stat-icon">▦</span></div><strong id="total">0</strong><p>Твои маленькие инвестиции в себя</p></article>
+        <article class="stat-card"><div class="stat-label">Выполнено сегодня <span class="stat-icon green">✓</span></div><strong><span id="completed">0</span><span class="stat-denominator" id="denominator"> / 0</span></strong><p id="motivation">Самое время начать</p></article>
+        <article class="stat-card progress-card"><div><div class="stat-label">Прогресс дня</div><strong id="percent">0<span>%</span></strong><p>День за днём — ближе к цели</p></div><div class="progress-ring" id="progress-ring"><span aria-hidden="true">↗</span></div></article>
+      </section>
+      <section class="tracker" aria-labelledby="tracker-title">
+        <div class="tracker-toolbar"><div><h2 id="tracker-title">Твоя неделя</h2><p id="week-label"></p></div><div class="week-controls"><button id="previous-week" class="icon-button" aria-label="Предыдущая неделя">‹</button><button id="current-week" class="text-button">Сегодня</button><button id="next-week" class="icon-button" aria-label="Следующая неделя">›</button></div></div>
+        <div class="table-scroll"><table><thead><tr id="days-header"><th scope="col" class="habit-column">ПРИВЫЧКА</th></tr></thead><tbody id="habit-list"></tbody></table></div>
+        <div class="empty" id="empty"><div class="empty-icon" aria-hidden="true">✦</div><h3>Всё начинается с одной привычки</h3><p>Читать, гулять или пить больше воды.<br>Выбери маленький шаг для себя.</p><button class="primary" id="empty-add">＋ Добавить первую привычку</button></div>
+        <div class="tracker-footer"><span><i class="legend-dot"></i> Выполнено <i class="legend-empty"></i> Ещё впереди</span><span>Нажми на день, чтобы отметить</span></div>
+      </section>
+      <div class="bottom-note"><span aria-hidden="true">✧</span> Постоянство важнее совершенства. Ты уже на верном пути.</div>
+    </div>
+    <footer class="page-footer"><span>ритм <span class="footer-divider">/</span> пространство для твоего роста</span><span>Без спешки. В своём темпе.</span></footer>
+  </main>
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="add-form" novalidate><div class="dialog-heading"><h2 id="add-title">Новая привычка</h2><button type="button" class="icon-button" id="close-add" aria-label="Закрыть">×</button></div><p class="dialog-description">Начни с чего-то небольшого и посильного.</p><label for="habit-name">Название привычки</label><input id="habit-name" name="name" maxlength="120" placeholder="Например, читать 20 минут" autocomplete="off" required><fieldset><legend>Цвет привычки</legend><label class="color-option"><input type="radio" name="color" value="violet" checked><span class="swatch violet"></span><span class="sr-only">Фиолетовый</span></label><label class="color-option"><input type="radio" name="color" value="blue"><span class="swatch blue"></span><span class="sr-only">Синий</span></label><label class="color-option"><input type="radio" name="color" value="green"><span class="swatch green"></span><span class="sr-only">Зелёный</span></label><label class="color-option"><input type="radio" name="color" value="orange"><span class="swatch orange"></span><span class="sr-only">Оранжевый</span></label></fieldset><p class="form-error" id="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="secondary" id="cancel-add">Отмена</button><button type="submit" class="primary">Добавить привычку</button></div></form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description"><h2 id="delete-title">Удалить привычку?</h2><p id="delete-description"></p><p class="dialog-description">Привычка и все её отметки будут удалены.</p><div class="dialog-actions"><button class="secondary" id="cancel-delete">Отмена</button><button class="danger" id="confirm-delete">Удалить</button></div></dialog>
+  <div class="sr-only" id="announcement" role="status" aria-live="polite"></div>
+</body>
+</html>

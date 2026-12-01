@@ -1,0 +1,35 @@
+(() => {
+  const M = HabitModel, results = [];
+  let failures = 0;
+  function check(name, fn) {
+    try { fn(); results.push(`✓ ${name}`); } catch (error) { failures++; results.push(`✗ ${name}: ${error.message}`); }
+  }
+  function equal(actual, expected) { if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`${JSON.stringify(actual)} ≠ ${JSON.stringify(expected)}`); }
+  function rejects(fn) { let rejected = false; try { fn(); } catch (_) { rejected = true; } if (!rejected) throw new Error('Ожидался отказ'); }
+  const one = M.addHabit([],'  Читать   20 минут  ','blue','one');
+  const two = M.addHabit(one,'Гулять','green','two');
+  check('Название нормализуется, цвет сохраняется',() => { equal(one[0].name,'Читать 20 минут'); equal(one[0].color,'blue'); });
+  check('Пустое название отклонено',() => rejects(() => M.addHabit([],'  ','blue','x')));
+  check('Название длиннее 60 символов отклонено',() => rejects(() => M.addHabit([],'я'.repeat(61),'blue','x')));
+  check('Дубликат с другим регистром и пробелами отклонён',() => rejects(() => M.addHabit(one,' ЧИТАТЬ  20 минут ','green','x')));
+  check('HTML остаётся текстом',() => equal(M.addHabit([],'<b>Читать</b>','blue','x')[0].name,'<b>Читать</b>'));
+  check('Пустой прогресс — 0%',() => equal(M.progress([],'2026-11-27').percent,0));
+  const marked = M.toggleDay(two,'one','2026-11-27','2026-11-27');
+  check('Одна отметка из двух — 50%',() => equal(M.progress(marked,'2026-11-27'),{completed:1,total:2,percent:50}));
+  check('Две отметки из двух — 100%',() => equal(M.progress(M.toggleDay(marked,'two','2026-11-27','2026-11-27'),'2026-11-27').percent,100));
+  check('Повторное нажатие снимает только нужную отметку',() => equal(M.toggleDay(marked,'one','2026-11-27','2026-11-27'),two));
+  check('Исходные данные не изменяются',() => equal(two[0].days,[]));
+  check('Будущая дата отклонена',() => rejects(() => M.toggleDay(two,'one','2026-11-28','2026-11-27')));
+  check('Невозможная дата отклонена',() => rejects(() => M.toggleDay(two,'one','2026-02-30','2026-11-27')));
+  check('Неделя начинается с понедельника и проходит границу года',() => equal(M.weekDates(new Date(2027,0,3)).map(M.dateKey),['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03']));
+  check('Прошлая неделя',() => equal(M.dateKey(M.weekDates(new Date(2026,10,27),-1)[0]),'2026-11-16'));
+  check('Удаление сохраняет другую привычку и её отметки',() => equal(M.deleteHabit(marked,'two'),[marked[0]]));
+  check('После удаления последней привычки — пустой список',() => equal(M.deleteHabit(one,'one'),[]));
+  check('Данные переживают сериализацию',() => equal(M.validateData(JSON.parse(JSON.stringify(marked))),marked));
+  check('Повреждённое хранилище отклонено',() => rejects(() => M.validateData({habits:[]})));
+  check('Повторяющиеся ID отклонены',() => rejects(() => M.validateData([one[0],one[0]])));
+  check('Невозможные сохранённые даты отклонены',() => rejects(() => M.validateData([{...one[0],days:['2026-02-30']}])));
+  const summary = `${results.length - failures}/${results.length} проверок пройдено`;
+  globalThis.HabitTestResult = {passed:results.length-failures,failed:failures,results};
+  if (typeof document !== 'undefined') document.getElementById('result').textContent = `${summary}\n\n${results.join('\n')}`;
+})();
