@@ -16,8 +16,9 @@
   }
   function normalizeName(value) { return value.normalize('NFC').trim().replace(/\s+/gu, ' '); }
   function addHabit(habits, name, color, id) {
-    name = normalizeName(name);
+    name = name.trim();
     if (!name || Array.from(name).length > 60) throw new Error('Введите название от 1 до 60 символов.');
+    name = normalizeName(name);
     if (habits.some(h => normalizeName(h.name).toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'))) throw new Error('Такая привычка уже есть. Выберите другое название.');
     if (!COLORS.includes(color)) throw new Error('Выберите цвет привычки.');
     return [...habits, {id, name, color, days: []}];

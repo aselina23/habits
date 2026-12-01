@@ -11,6 +11,13 @@
   check('Название нормализуется, цвет сохраняется',() => { equal(one[0].name,'Читать 20 минут'); equal(one[0].color,'blue'); });
   check('Пустое название отклонено',() => rejects(() => M.addHabit([],'  ','blue','x')));
   check('Название длиннее 60 символов отклонено',() => rejects(() => M.addHabit([],'я'.repeat(61),'blue','x')));
+  check('60 эмодзи с пробелами по краям сохраняются целиком',() => {
+    const name = '😀'.repeat(60);
+    equal(M.addHabit([],`  ${name}  `,'blue','x')[0].name,name);
+  });
+  check('61 эмодзи отклоняется',() => rejects(() => M.addHabit([],'😀'.repeat(61),'blue','x')));
+  check('Внутренние пробелы учитываются до нормализации',() => rejects(() => M.addHabit([],`а${' '.repeat(59)}б`,'blue','x')));
+  check('Комбинируемый знак учитывается до нормализации Unicode',() => rejects(() => M.addHabit([],`${'а'.repeat(59)}е\u0308`,'blue','x')));
   check('Дубликат с другим регистром и пробелами отклонён',() => rejects(() => M.addHabit(one,' ЧИТАТЬ  20 минут ','green','x')));
   check('HTML остаётся текстом',() => equal(M.addHabit([],'<b>Читать</b>','blue','x')[0].name,'<b>Читать</b>'));
   check('Пустой прогресс — 0%',() => equal(M.progress([],'2026-11-27').percent,0));
