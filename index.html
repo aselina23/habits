@@ -28,7 +28,14 @@
         <article class="stat-card progress-card"><div><div class="stat-label">Прогресс дня</div><strong id="percent">0<span>%</span></strong><p>День за днём — ближе к цели</p></div><div class="progress-ring" id="progress-ring"><span aria-hidden="true">↗</span></div></article>
       </section>
       <section class="tracker" aria-labelledby="tracker-title">
-        <div class="tracker-toolbar"><div><h2 id="tracker-title">Твоя неделя</h2><p id="week-label"></p></div><div class="week-controls"><button id="previous-week" class="icon-button" aria-label="Предыдущая неделя">‹</button><button id="current-week" class="text-button">Сегодня</button><button id="next-week" class="icon-button" aria-label="Следующая неделя">›</button></div></div>
+        <div class="tracker-toolbar">
+          <div>
+            <h2 id="tracker-title">Твоя неделя</h2>
+            <p id="week-label"></p>
+            <p>Итог недели <strong id="week-summary"></strong></p>
+          </div>
+          <div class="week-controls"><button id="previous-week" class="icon-button" aria-label="Предыдущая неделя">‹</button><button id="current-week" class="text-button">Сегодня</button><button id="next-week" class="icon-button" aria-label="Следующая неделя">›</button></div>
+        </div>
         <div class="table-scroll"><table><thead><tr id="days-header"><th scope="col" class="habit-column">ПРИВЫЧКА</th></tr></thead><tbody id="habit-list"></tbody></table></div>
         <div class="empty" id="empty"><div class="empty-icon" aria-hidden="true">✦</div><h3>Всё начинается с одной привычки</h3><p>Читать, гулять или пить больше воды.<br>Выбери маленький шаг для себя.</p><button class="primary" id="empty-add">＋ Добавить первую привычку</button></div>
         <div class="tracker-footer"><span><i class="legend-dot"></i> Выполнено <i class="legend-empty"></i> Ещё впереди</span><span>Нажми на день, чтобы отметить</span></div>

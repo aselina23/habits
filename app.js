@@ -27,22 +27,26 @@
     return node;
   }
   function render() {
-    $('today-date').textContent = format(new Date(), {day:'numeric',month:'long',year:'numeric'});
+    const now = new Date();
+    const todayKey = M.dateKey(now);
+    $('today-date').textContent = format(now, {day:'numeric',month:'long',year:'numeric'});
     $('total').textContent = habits.length;
     $('nav-count').textContent = habits.length;
-    const stats = M.progress(habits,today());
+    const stats = M.progress(habits,todayKey);
     $('completed').textContent = stats.completed;
     $('percent').replaceChildren(document.createTextNode(stats.percent),el('span','','%'));
     $('progress-ring').style.setProperty('--progress',`${stats.percent}%`);
     $('motivation').textContent = stats.total && stats.completed === stats.total ? 'Всё получилось. Так держать!' : stats.completed ? 'Хорошее начало. Продолжай!' : 'Самое время начать';
     $('denominator').textContent = ` / ${habits.length}`;
-    const dates = M.weekDates(new Date(), weekOffset);
+    const dates = M.weekDates(now, weekOffset);
+    const weekly = M.weeklyProgress(habits, now, weekOffset);
     $('week-label').textContent = `${format(dates[0], {day:'numeric',month:'long'})} — ${format(dates[6], {day:'numeric',month:'long',year:'numeric'})}`;
+    $('week-summary').textContent = `${weekly.completed} из ${weekly.total} · ${weekly.percent}%`;
     $('next-week').disabled = weekOffset === 0;
     const header = $('days-header');
     while (header.children.length > 1) header.lastChild.remove();
     for (const date of dates) {
-      const th = el('th', M.dateKey(date) === today() ? 'is-today' : '');
+      const th = el('th', M.dateKey(date) === todayKey ? 'is-today' : '');
       th.scope = 'col';
       th.append(el('span','day-name',format(date,{weekday:'short'})),el('span','day-date',date.getDate()));
       header.append(th);
@@ -57,7 +61,7 @@
       for (const date of dates) {
         const key = M.dateKey(date), checked = habit.days.includes(key);
         const cell = el('td'), button = el('button',`check-day${checked ? ' checked' : ''}`,checked ? '✓' : '');
-        button.disabled = key > today();
+        button.disabled = key > todayKey;
         button.setAttribute('aria-label',`${habit.name}, ${format(date,{day:'numeric',month:'long',year:'numeric'})}`);
         button.setAttribute('aria-pressed',String(checked));
         button.addEventListener('click',() => {
