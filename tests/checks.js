@@ -78,6 +78,14 @@
   check('Удаление сохраняет другую привычку и её отметки',() => equal(M.deleteHabit(marked,'two'),[marked[0]]));
   check('После удаления последней привычки — пустой список',() => equal(M.deleteHabit(one,'one'),[]));
   check('Данные переживают сериализацию',() => equal(M.validateData(JSON.parse(JSON.stringify(marked))),marked));
+  check('Unicode-название, которое удлиняется после нормализации, загружается вместе с остальным списком',() => {
+    const name = `А${'\u0344'.repeat(59)}`;
+    equal(Array.from(name).length,60);
+    const saved = M.addHabit(marked,name,'orange','unicode');
+    equal(saved[2].name,name.normalize('NFC'));
+    equal(Array.from(saved[2].name).length,118);
+    equal(M.validateData(JSON.parse(JSON.stringify(saved))),saved);
+  });
   check('Повреждённое хранилище отклонено',() => rejects(() => M.validateData({habits:[]})));
   check('Повторяющиеся ID отклонены',() => rejects(() => M.validateData([one[0],one[0]])));
   check('Невозможные сохранённые даты отклонены',() => rejects(() => M.validateData([{...one[0],days:['2026-02-30']}])));

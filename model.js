@@ -32,7 +32,8 @@
     if (!Array.isArray(value)) throw new Error('Неверный формат сохранённых данных.');
     const ids = new Set(), names = new Set();
     for (const h of value) {
-      if (!h || typeof h.id !== 'string' || !h.id || ids.has(h.id) || typeof h.name !== 'string' || !h.name.trim() || Array.from(h.name).length > 60 || !COLORS.includes(h.color) || !Array.isArray(h.days) || !h.days.every(d => typeof d === 'string' && validDate(d)) || new Set(h.days).size !== h.days.length) throw new Error('Сохранённые данные повреждены.');
+      // NFC can expand a valid input. The length limit applies before normalization in addHabit.
+      if (!h || typeof h.id !== 'string' || !h.id || ids.has(h.id) || typeof h.name !== 'string' || !h.name.trim() || !COLORS.includes(h.color) || !Array.isArray(h.days) || !h.days.every(d => typeof d === 'string' && validDate(d)) || new Set(h.days).size !== h.days.length) throw new Error('Сохранённые данные повреждены.');
       const name = normalizeName(h.name).toLocaleLowerCase('ru');
       if (names.has(name)) throw new Error('В сохранённых данных есть повторяющиеся привычки.');
       ids.add(h.id); names.add(name);
