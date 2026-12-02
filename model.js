@@ -47,6 +47,16 @@
     const completed = habits.filter(h => h.days.includes(day)).length;
     return {completed, total:habits.length, percent:habits.length ? Math.round(completed / habits.length * 100) : 0};
   }
+  function weeklyProgress(habits, today, offset = 0) {
+    const todayKey = dateKey(today);
+    const days = weekDates(today, offset).map(dateKey).filter(day => day <= todayKey);
+    const total = habits.length * days.length;
+    let completed = 0;
+    for (const habit of habits) {
+      completed += days.filter(day => habit.days.includes(day)).length;
+    }
+    return {completed, total, percent:total ? Math.round(completed / total * 100) : 0};
+  }
   function deleteHabit(habits, id) { return habits.filter(h => h.id !== id); }
-  root.HabitModel = {COLORS, dateKey, weekDates, addHabit, validateData, toggleDay, progress, deleteHabit};
+  root.HabitModel = {COLORS, dateKey, weekDates, addHabit, validateData, toggleDay, progress, weeklyProgress, deleteHabit};
 })(globalThis);

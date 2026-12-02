@@ -30,6 +30,31 @@
   check('Невозможная дата отклонена',() => rejects(() => M.toggleDay(two,'one','2026-02-30','2026-11-27')));
   check('Неделя начинается с понедельника и проходит границу года',() => equal(M.weekDates(new Date(2027,0,3)).map(M.dateKey),['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03']));
   check('Прошлая неделя',() => equal(M.dateKey(M.weekDates(new Date(2026,10,27),-1)[0]),'2026-11-16'));
+  const weeklyToday = new Date(2026,11,2);
+  const weeklyHabits = [
+    {...two[0],days:['2026-11-24','2026-11-30','2026-12-02']},
+    {...two[1],days:['2026-11-29','2026-12-01']}
+  ];
+  check('Текущая неделя до среды включительно — 3 из 6, 50%',() =>
+    equal(M.weeklyProgress(weeklyHabits,weeklyToday),{completed:3,total:6,percent:50}));
+  check('Прошлая неделя целиком — 2 из 14, 14%',() =>
+    equal(M.weeklyProgress(weeklyHabits,weeklyToday,-1),{completed:2,total:14,percent:14}));
+  check('Отметки вне выбранной недели и в будущем исключаются',() =>
+    equal(M.weeklyProgress([{...one[0],days:['2026-11-29','2026-12-02','2026-12-03','2026-12-07']}],weeklyToday),
+      {completed:1,total:3,percent:33}));
+  check('После снятия отметки — 2 из 6, 33%',() =>
+    equal(M.weeklyProgress(M.toggleDay(weeklyHabits,'two','2026-12-01','2026-12-02'),weeklyToday),
+      {completed:2,total:6,percent:33}));
+  check('Пустой список за неделю — 0 из 0, 0%',() =>
+    equal(M.weeklyProgress([],weeklyToday),{completed:0,total:0,percent:0}));
+  check('Неделя на границе года учитывает отметки декабря и января',() =>
+    equal(M.weeklyProgress([{...one[0],days:['2026-12-28','2027-01-01','2027-01-02']}],new Date(2027,0,1)),
+      {completed:2,total:5,percent:40}));
+  check('Итоги прошедшей недели используют текущий список привычек',() => {
+    const added = M.addHabit(weeklyHabits,'Пить воду','violet','three');
+    equal(M.weeklyProgress(added,weeklyToday,-1),{completed:2,total:21,percent:10});
+    equal(M.weeklyProgress(M.deleteHabit(added,'one'),weeklyToday,-1),{completed:1,total:14,percent:7});
+  });
   check('Удаление сохраняет другую привычку и её отметки',() => equal(M.deleteHabit(marked,'two'),[marked[0]]));
   check('После удаления последней привычки — пустой список',() => equal(M.deleteHabit(one,'one'),[]));
   check('Данные переживают сериализацию',() => equal(M.validateData(JSON.parse(JSON.stringify(marked))),marked));
