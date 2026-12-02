@@ -44,14 +44,23 @@
     $('week-summary').textContent = `${weekly.completed} из ${weekly.total} · ${weekly.percent}%`;
     $('next-week').disabled = weekOffset === 0;
     const header = $('days-header');
+    const summary = $('days-summary');
+    const daySummaries = [];
     while (header.children.length > 1) header.lastChild.remove();
     for (const date of dates) {
-      const th = el('th', M.dateKey(date) === todayKey ? 'is-today' : '');
+      const key = M.dateKey(date);
+      const th = el('th', key === todayKey ? 'is-today' : '');
       th.scope = 'col';
       th.append(el('span','day-name',format(date,{weekday:'short'})),el('span','day-date',date.getDate()));
       header.append(th);
+      const count = weekly.byDay[key];
+      const daySummary = count === undefined
+        ? el('td','day-summary day-summary-future','Ещё впереди')
+        : el('td','day-summary',`${count} из ${habits.length}`);
+      daySummaries.push(daySummary);
     }
     const actions = el('th'); actions.scope = 'col'; actions.append(el('span','sr-only','Действия')); header.append(actions);
+    summary.replaceChildren(summary.firstElementChild,...daySummaries,el('td'));
     const list = $('habit-list'); list.replaceChildren();
     for (const habit of habits) {
       const row = el('tr'); row.style.setProperty('--habit-color',colors[habit.color]);
