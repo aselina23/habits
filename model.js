@@ -51,11 +51,14 @@
     const todayKey = dateKey(today);
     const days = weekDates(today, offset).map(dateKey).filter(day => day <= todayKey);
     const total = habits.length * days.length;
+    const byHabit = Object.create(null);
     let completed = 0;
     for (const habit of habits) {
-      completed += days.filter(day => habit.days.includes(day)).length;
+      const count = days.filter(day => habit.days.includes(day)).length;
+      byHabit[habit.id] = count;
+      completed += count;
     }
-    return {completed, total, percent:total ? Math.round(completed / total * 100) : 0};
+    return {completed, total, percent:total ? Math.round(completed / total * 100) : 0, dayCount:days.length, byHabit};
   }
   function deleteHabit(habits, id) { return habits.filter(h => h.id !== id); }
   root.HabitModel = {COLORS, dateKey, weekDates, addHabit, validateData, toggleDay, progress, weeklyProgress, deleteHabit};

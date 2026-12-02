@@ -57,6 +57,7 @@
       const row = el('tr'); row.style.setProperty('--habit-color',colors[habit.color]);
       const title = el('td','habit-cell'), info = el('div','habit-info'), text = el('span','habit-title',habit.name);
       text.append(el('span','habit-subtitle','Каждый день'));
+      text.append(el('span','habit-week-summary',`За неделю ${weekly.byHabit[habit.id]} из ${weekly.dayCount}`));
       info.append(el('span','habit-symbol','✦'),text); title.append(info); row.append(title);
       for (const date of dates) {
         const key = M.dateKey(date), checked = habit.days.includes(key);
