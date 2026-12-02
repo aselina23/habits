@@ -5,21 +5,57 @@
   const KEY = 'ritm.habits.v1';
   const $ = id => document.getElementById(id);
   const colors = {violet:'#8064df', blue:'#528bcf', green:'#42a385', orange:'#d49a51'};
-  let habits = [], weekOffset = 0, pendingDelete = null, loadFailed = false;
+  let habits = [], weekOffset = 0, pendingDelete = null, storedData;
   const today = () => M.dateKey(new Date());
   const format = (date, options) => date.toLocaleDateString('ru-RU', options);
   function warn(message) { $('storage-warning').textContent = message; $('storage-warning').hidden = false; }
-  try { habits = M.validateData(JSON.parse(localStorage.getItem(KEY) || '[]')); }
-  catch (_) { loadFailed = true; warn('Не удалось прочитать сохранённые привычки. Исходные данные не изменены. Проверьте доступ к хранилищу или восстановите данные перед продолжением.'); }
-  function save(next) {
-    if (loadFailed) { warn('Сохранение заблокировано: сначала восстановите доступ к исходным данным и обновите страницу.'); return false; }
-    try { localStorage.setItem(KEY, JSON.stringify(next)); }
-    catch (_) { warn('Не удалось сохранить изменения. Разрешите хранение данных в браузере или освободите место и попробуйте снова.'); return false; }
-    habits = next;
+  function readStorage() {
+    try {
+      const data = localStorage.getItem(KEY);
+      return {data, list: M.validateData(JSON.parse(data ?? '[]'))};
+    } catch (_) {
+      warn('Не удалось прочитать сохранённые привычки. Исходные данные не изменены. Проверьте доступ к хранилищу или восстановите данные перед продолжением.');
+      return null;
+    }
+  }
+  function displaySaved(data, list) {
+    storedData = data;
+    habits = list;
     $('storage-warning').hidden = true;
     render();
-    return true;
   }
+  async function save(change) {
+    if (!navigator.locks) {
+      warn('Сохранение между вкладками недоступно. Откройте приложение на localhost в актуальном браузере.');
+      return false;
+    }
+    let changeError;
+    try {
+      return await navigator.locks.request(KEY, () => {
+        // Чтение, изменение и запись одного списка выполняются под общей блокировкой.
+        const current = readStorage();
+        if (!current) return false;
+        let next;
+        try { next = change(current.list); }
+        catch (error) { changeError = error; throw error; }
+        const data = next === current.list ? current.data : JSON.stringify(next);
+        if (data !== current.data) localStorage.setItem(KEY, data);
+        displaySaved(data, next);
+        return true;
+      });
+    } catch (error) {
+      if (changeError) throw changeError;
+      warn('Не удалось сохранить изменения. Разрешите хранение данных в браузере или освободите место и попробуйте снова.');
+      return false;
+    }
+  }
+  function syncStorage() {
+    const current = readStorage();
+    if (current && current.data !== storedData) displaySaved(current.data, current.list);
+  }
+  window.addEventListener('storage', event => {
+    if (event.storageArea === localStorage && (event.key === KEY || event.key === null)) syncStorage();
+  });
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -74,11 +110,18 @@
         button.disabled = key > todayKey;
         button.setAttribute('aria-label',`${habit.name}, ${format(date,{day:'numeric',month:'long',year:'numeric'})}`);
         button.setAttribute('aria-pressed',String(checked));
-        button.addEventListener('click',() => {
-          if (save(M.toggleDay(habits,habit.id,key,today()))) {
-            $('announcement').textContent = checked ? 'Отметка снята.' : 'Выполнение отмечено.';
+        button.addEventListener('click',async () => {
+          if (await save(current => {
+            const savedHabit = current.find(item => item.id === habit.id);
+            if (!savedHabit || savedHabit.days.includes(key) !== checked) return current;
+            return M.toggleDay(current,habit.id,key,today());
+          })) {
             const newRow = Array.from(list.children).find(r => r.dataset.id === habit.id);
-            newRow?.querySelectorAll('.check-day')[dates.indexOf(date)]?.focus();
+            const newButton = newRow?.querySelectorAll('.check-day')[dates.indexOf(date)];
+            if (newButton) {
+              $('announcement').textContent = newButton.getAttribute('aria-pressed') === 'true' ? 'Выполнение отмечено.' : 'Отметка снята.';
+              newButton.focus();
+            }
           }
         });
         cell.append(button); row.append(cell);
@@ -100,11 +143,12 @@
   $('open-add').addEventListener('click',openAdd);
   $('empty-add').addEventListener('click',openAdd);
   for (const id of ['close-add','cancel-add']) $(id).addEventListener('click',() => $('add-dialog').close());
-  $('add-form').addEventListener('submit',event => {
+  $('add-form').addEventListener('submit',async event => {
     event.preventDefault();
+    const {value: name} = $('habit-name');
+    const color = new FormData($('add-form')).get('color');
     try {
-      const next = M.addHabit(habits,$('habit-name').value,new FormData($('add-form')).get('color'),crypto.randomUUID());
-      if (save(next)) { $('add-dialog').close(); $('announcement').textContent = 'Привычка добавлена.'; }
+      if (await save(current => M.addHabit(current,name,color,crypto.randomUUID()))) { $('add-dialog').close(); $('announcement').textContent = 'Привычка добавлена.'; }
       else $('form-error').textContent = 'Не удалось сохранить привычку. Проверьте хранилище браузера.';
     } catch (error) { $('form-error').textContent = error.message; $('habit-name').setAttribute('aria-invalid','true'); $('habit-name').focus(); }
   });
@@ -113,12 +157,13 @@
   $('current-week').addEventListener('click',() => { weekOffset = 0; render(); });
   $('cancel-delete').addEventListener('click',() => $('delete-dialog').close());
   $('delete-dialog').addEventListener('close',() => { pendingDelete = null; });
-  $('confirm-delete').addEventListener('click',() => {
-    if (pendingDelete && save(M.deleteHabit(habits,pendingDelete))) {
+  $('confirm-delete').addEventListener('click',async () => {
+    const id = pendingDelete;
+    if (id && await save(current => M.deleteHabit(current,id))) {
       $('delete-dialog').close();
       $('announcement').textContent = 'Привычка удалена.';
       $('open-add').focus();
-    } else if (pendingDelete) {
+    } else if (id) {
       $('delete-dialog').close();
       $('storage-warning').scrollIntoView({block:'center'});
     }
@@ -128,5 +173,6 @@
   setInterval(() => {
     if (renderedDate !== today()) { renderedDate = today(); render(); }
   },60000);
-  render();
+  syncStorage();
+  if (storedData === undefined) render();
 })();
