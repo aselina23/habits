@@ -67,10 +67,34 @@
         </button>
       </section>
       <div id="storage-warning" class="warning" role="alert" hidden></div>
-      <section class="stats" aria-label="Прогресс за сегодня">
-        <article class="stat-card"><div class="stat-label">Всего привычек <span class="stat-icon">▦</span></div><strong id="total">0</strong><p>Твои маленькие инвестиции в себя</p></article>
-        <article class="stat-card"><div class="stat-label">Выполнено сегодня <span class="stat-icon green">✓</span></div><strong><span id="completed">0</span><span class="stat-denominator" id="denominator"> / 0</span></strong><p id="motivation">Самое время начать</p></article>
-        <article class="stat-card progress-card"><div><div class="stat-label">Прогресс дня</div><strong id="percent">0<span>%</span></strong><p>День за днём — ближе к цели</p></div><div class="progress-ring" id="progress-ring"><span aria-hidden="true">↗</span></div></article>
+      <section class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 min-[801px]:mb-8 min-[1101px]:gap-4" aria-label="Прогресс за сегодня">
+        <article class="min-w-0 rounded-3xl border border-solid border-ritm-outline bg-ritm-surface p-3.5 sm:p-4 min-[1101px]:p-5">
+          <div class="text-sm leading-snug font-medium text-ritm-on-surface-variant">Всего привычек</div>
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-1">
+            <strong class="text-3xl leading-none font-semibold tracking-tight tabular-nums text-ritm-on-surface" id="total">0</strong>
+            <span class="grid size-7 place-items-center rounded-full bg-ritm-primary-container text-ritm-on-primary-container" aria-hidden="true">▦</span>
+          </div>
+          <p class="mt-2 mb-0 text-xs leading-relaxed text-ritm-on-surface-variant">Твои маленькие инвестиции в себя</p>
+        </article>
+        <article class="min-w-0 rounded-3xl border border-solid border-ritm-outline bg-ritm-surface p-3.5 sm:p-4 min-[1101px]:p-5">
+          <div class="text-sm leading-snug font-medium text-ritm-on-surface-variant">Выполнено сегодня</div>
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-1">
+            <strong class="text-3xl leading-none font-semibold tracking-tight tabular-nums text-ritm-on-surface"><span id="completed">0</span><span class="text-base font-medium tracking-normal text-ritm-on-surface-variant" id="denominator"> / 0</span></strong>
+            <span class="grid size-7 place-items-center rounded-full bg-ritm-primary-container text-ritm-on-primary-container" aria-hidden="true">✓</span>
+          </div>
+          <p class="mt-2 mb-0 text-xs leading-relaxed text-ritm-on-surface-variant" id="motivation">Самое время начать</p>
+        </article>
+        <article class="col-span-2 flex min-w-0 items-center justify-between gap-2 rounded-3xl bg-ritm-surface-container p-3.5 sm:col-span-1 sm:p-4 min-[1101px]:p-5">
+          <div class="min-w-0">
+            <div class="text-sm leading-snug font-medium text-ritm-on-primary-container">Прогресс дня</div>
+            <strong class="mt-2 block text-3xl leading-none font-semibold tracking-tight whitespace-nowrap tabular-nums text-ritm-on-primary-container [&>span]:ml-0.5 [&>span]:text-lg" id="percent">0<span>%</span></strong>
+            <p class="mt-2 mb-0 text-xs leading-relaxed text-ritm-on-surface-variant">День за днём — ближе к цели</p>
+          </div>
+          <div class="relative grid size-14 shrink-0 place-items-center rounded-full [background:conic-gradient(var(--color-ritm-primary)_var(--progress,0%),var(--color-ritm-outline)_0)] min-[1101px]:size-16" id="progress-ring" aria-hidden="true">
+            <span class="absolute inset-1.5 rounded-full bg-ritm-surface-container"></span>
+            <span class="relative text-xl text-ritm-on-primary-container">↗</span>
+          </div>
+        </article>
       </section>
       <section class="tracker" aria-labelledby="tracker-title">
         <div class="tracker-toolbar">
