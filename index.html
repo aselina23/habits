@@ -11,20 +11,45 @@
     @import "tailwindcss/theme.css" layer(theme);
     @import "tailwindcss/utilities.css" layer(utilities);
 
-    @theme {}
+    @theme {
+      --color-ritm-primary: #7560d9;
+      --color-ritm-on-primary: #fff;
+      --color-ritm-primary-container: #ede7fb;
+      --color-ritm-on-primary-container: #473488;
+      --color-ritm-surface: #fff;
+      --color-ritm-surface-container: #f6f3fb;
+      --color-ritm-on-surface: #252735;
+      --color-ritm-on-surface-variant: #625d70;
+      --color-ritm-outline: #e4dfee;
+    }
   </style>
   <script src="model.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <aside class="sidebar">
-    <a class="brand" href="./" aria-label="Ритм — главная"><span class="brand-icon">р<span>•</span></span>ритм</a>
-    <div class="workspace-label">ЛИЧНОЕ ПРОСТРАНСТВО</div>
-    <a class="nav-item active" href="#habits"><span aria-hidden="true">▦</span> Мои привычки <span class="nav-count" id="nav-count">0</span></a>
-    <div class="sidebar-note"><span class="note-icon" aria-hidden="true">✦</span><strong>Маленькие шаги.<br>Большие перемены.</strong><p>Не обязательно идеально.<br>Достаточно продолжать.</p><div class="note-line"></div></div>
-    <div class="local-note"><span class="local-dot"></span> Данные только в этом браузере</div>
+  <aside class="flex h-[70px] items-center justify-between gap-2 border-0 border-b border-solid border-ritm-outline bg-ritm-surface px-4 min-[801px]:fixed min-[801px]:inset-y-0 min-[801px]:left-0 min-[801px]:h-auto min-[801px]:w-[202px] min-[801px]:flex-col min-[801px]:items-stretch min-[801px]:justify-start min-[801px]:overflow-y-auto min-[801px]:border-r min-[801px]:border-b-0 min-[801px]:px-3 min-[801px]:py-8 min-[1101px]:w-[242px] min-[1101px]:px-5">
+    <a class="flex shrink-0 items-center gap-2" href="./" aria-label="Ритм — главная">
+      <span class="relative grid size-8 place-items-center rounded-xl bg-ritm-primary pb-1 text-2xl leading-none font-bold text-ritm-on-primary min-[801px]:size-10" aria-hidden="true">р<span class="absolute right-1 bottom-1 text-sm">•</span></span>
+      <span class="text-2xl font-bold tracking-tight text-ritm-on-surface min-[801px]:text-3xl">ритм</span>
+    </a>
+    <div class="mt-10 hidden px-3 text-xs font-medium text-ritm-on-surface-variant min-[801px]:block">ЛИЧНОЕ ПРОСТРАНСТВО</div>
+    <nav aria-label="Основная навигация">
+      <a class="flex min-h-11 items-center gap-2 rounded-full bg-ritm-primary-container px-2.5 text-xs font-semibold hover:bg-ritm-outline min-[801px]:px-3" href="#habits" aria-current="location">
+        <span class="text-base text-ritm-on-primary-container" aria-hidden="true">▦</span>
+        <span class="text-ritm-on-primary-container">Мои привычки</span>
+        <span class="ml-auto rounded-full bg-ritm-surface px-2 py-0.5 tabular-nums text-ritm-on-primary-container" id="nav-count">0</span>
+      </a>
+    </nav>
+    <div class="mt-auto hidden rounded-3xl bg-ritm-surface-container p-4 text-ritm-on-surface min-[801px]:block">
+      <span class="mb-2 block text-xl text-ritm-primary" aria-hidden="true">✦</span>
+      <strong class="text-sm leading-snug font-semibold">Маленькие шаги.<br>Большие перемены.</strong>
+      <p class="my-2 text-xs leading-relaxed text-ritm-on-surface-variant">Не обязательно идеально.<br>Достаточно продолжать.</p>
+    </div>
+    <div class="mt-2 hidden items-center gap-2 px-1 text-[11px] leading-snug text-ritm-on-surface-variant min-[801px]:flex">
+      <span class="size-1.5 shrink-0 rounded-full bg-ritm-primary" aria-hidden="true"></span> Данные только в этом браузере
+    </div>
   </aside>
-  <main id="habits">
+  <main class="flex min-h-[calc(100vh-70px)] min-w-0 flex-col min-[801px]:ml-[202px] min-[801px]:min-h-screen min-[1101px]:ml-[242px]" id="habits">
     <header class="topbar"><span>Мои привычки <span class="breadcrumb">/ Обзор</span></span><span class="today-date" id="today-date"></span></header>
     <div class="content">
       <section class="heading"><div><div class="eyebrow">КАЖДЫЙ ДЕНЬ ИМЕЕТ ЗНАЧЕНИЕ</div><h1>Поймай свой ритм<span>.</span></h1><p>Создавай привычки, к которым хочется возвращаться.</p></div><button class="primary" id="open-add"><span aria-hidden="true">＋</span> Новая привычка</button></section>
@@ -43,7 +68,7 @@
           </div>
           <div class="week-controls"><button id="previous-week" class="icon-button" aria-label="Предыдущая неделя">‹</button><button id="current-week" class="text-button">Сегодня</button><button id="next-week" class="icon-button" aria-label="Следующая неделя">›</button></div>
         </div>
-        <div class="table-scroll">
+        <div class="table-scroll relative">
           <table>
             <thead>
               <tr id="days-header"><th scope="col" class="habit-column">ПРИВЫЧКА</th></tr>
