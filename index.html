@@ -50,9 +50,22 @@
     </div>
   </aside>
   <main class="flex min-h-[calc(100vh-70px)] min-w-0 flex-col min-[801px]:ml-[202px] min-[801px]:min-h-screen min-[1101px]:ml-[242px]" id="habits">
-    <header class="topbar"><span>Мои привычки <span class="breadcrumb">/ Обзор</span></span><span class="today-date" id="today-date"></span></header>
+    <header class="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-0 border-b border-solid border-ritm-outline bg-ritm-surface px-4 py-3 text-sm text-ritm-on-surface min-[521px]:px-[22px] min-[801px]:min-h-16 min-[801px]:px-[25px] min-[1101px]:px-11">
+      <span class="font-semibold">Мои привычки <span class="font-normal text-ritm-on-surface-variant">/ Обзор</span></span>
+      <span class="text-ritm-on-surface-variant" id="today-date"></span>
+    </header>
     <div class="content">
-      <section class="heading"><div><div class="eyebrow">КАЖДЫЙ ДЕНЬ ИМЕЕТ ЗНАЧЕНИЕ</div><h1>Поймай свой ритм<span>.</span></h1><p>Создавай привычки, к которым хочется возвращаться.</p></div><button class="primary" id="open-add"><span aria-hidden="true">＋</span> Новая привычка</button></section>
+      <section class="mb-6 flex flex-col items-start gap-5 rounded-3xl bg-ritm-surface-container p-5 text-ritm-on-surface sm:flex-row sm:items-center sm:justify-between sm:p-7 min-[801px]:mb-8">
+        <div class="min-w-0">
+          <p class="m-0 text-xs font-semibold tracking-wide text-ritm-on-primary-container">КАЖДЫЙ ДЕНЬ ИМЕЕТ ЗНАЧЕНИЕ</p>
+          <h1 class="mt-2 mb-0 text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">Поймай свой ритм<span class="text-ritm-primary">.</span></h1>
+          <p class="mt-2 mb-0 text-sm leading-relaxed text-ritm-on-surface-variant">Создавай привычки, к которым хочется возвращаться.</p>
+        </div>
+        <button type="button" class="inline-flex min-h-12 max-w-full shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-ritm-primary px-5 py-2.5 text-center text-ritm-on-primary hover:bg-ritm-on-primary-container active:bg-ritm-on-primary-container" id="open-add">
+          <span class="text-lg leading-none" aria-hidden="true">＋</span>
+          <span class="text-sm font-semibold">Новая привычка</span>
+        </button>
+      </section>
       <div id="storage-warning" class="warning" role="alert" hidden></div>
       <section class="stats" aria-label="Прогресс за сегодня">
         <article class="stat-card"><div class="stat-label">Всего привычек <span class="stat-icon">▦</span></div><strong id="total">0</strong><p>Твои маленькие инвестиции в себя</p></article>
