@@ -6,8 +6,894 @@
   <meta name="theme-color" content="#f6f7f9">
   <title>Ритм — трекер привычек</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <style type="text/tailwindcss">
+  <!-- Сборка Tailwind из темы и классов в index.html и app.js. -->
+  <style id="tailwind-build">
+    /*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+    @layer properties;
+    @layer theme {
+      :root, :host {
+        --color-red-50: oklch(97.1% 0.013 17.38);
+        --color-red-700: oklch(50.5% 0.213 27.518);
+        --spacing: 0.25rem;
+        --text-xs: 0.75rem;
+        --text-xs--line-height: calc(1 / 0.75);
+        --text-sm: 0.875rem;
+        --text-sm--line-height: calc(1.25 / 0.875);
+        --text-base: 1rem;
+        --text-base--line-height: calc(1.5 / 1);
+        --text-lg: 1.125rem;
+        --text-lg--line-height: calc(1.75 / 1.125);
+        --text-xl: 1.25rem;
+        --text-xl--line-height: calc(1.75 / 1.25);
+        --text-2xl: 1.5rem;
+        --text-2xl--line-height: calc(2 / 1.5);
+        --text-3xl: 1.875rem;
+        --text-3xl--line-height: calc(2.25 / 1.875);
+        --text-4xl: 2.25rem;
+        --text-4xl--line-height: calc(2.5 / 2.25);
+        --font-weight-normal: 400;
+        --font-weight-medium: 500;
+        --font-weight-semibold: 600;
+        --font-weight-bold: 700;
+        --tracking-tight: -0.025em;
+        --tracking-normal: 0em;
+        --tracking-wide: 0.025em;
+        --leading-tight: 1.25;
+        --leading-snug: 1.375;
+        --leading-relaxed: 1.625;
+        --radius-sm: 0.25rem;
+        --radius-xl: 0.75rem;
+        --radius-2xl: 1rem;
+        --radius-3xl: 1.5rem;
+        --color-ritm-primary: #7560d9;
+        --color-ritm-on-primary: #fff;
+        --color-ritm-primary-container: #ede7fb;
+        --color-ritm-on-primary-container: #473488;
+        --color-ritm-surface: #fff;
+        --color-ritm-surface-container: #f6f3fb;
+        --color-ritm-on-surface: #252735;
+        --color-ritm-on-surface-variant: #625d70;
+        --color-ritm-outline: #e4dfee;
+      }
+    }
+    @layer utilities {
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border-width: 0;
+      }
+      .absolute {
+        position: absolute;
+      }
+      .relative {
+        position: relative;
+      }
+      .inset-1\.5 {
+        inset: calc(var(--spacing) * 1.5);
+      }
+      .right-1 {
+        right: var(--spacing);
+      }
+      .bottom-1 {
+        bottom: var(--spacing);
+      }
+      .col-span-2 {
+        grid-column: span 2 / span 2;
+      }
+      .m-0 {
+        margin: 0px;
+      }
+      .mx-auto {
+        margin-inline: auto;
+      }
+      .my-2 {
+        margin-block: calc(var(--spacing) * 2);
+      }
+      .mt-1 {
+        margin-top: var(--spacing);
+      }
+      .mt-2 {
+        margin-top: calc(var(--spacing) * 2);
+      }
+      .mt-3 {
+        margin-top: calc(var(--spacing) * 3);
+      }
+      .mt-10 {
+        margin-top: calc(var(--spacing) * 10);
+      }
+      .mt-auto {
+        margin-top: auto;
+      }
+      .mb-0 {
+        margin-bottom: 0px;
+      }
+      .mb-2 {
+        margin-bottom: calc(var(--spacing) * 2);
+      }
+      .mb-4 {
+        margin-bottom: calc(var(--spacing) * 4);
+      }
+      .mb-6 {
+        margin-bottom: calc(var(--spacing) * 6);
+      }
+      .ml-auto {
+        margin-left: auto;
+      }
+      .block {
+        display: block;
+      }
+      .flex {
+        display: flex;
+      }
+      .grid {
+        display: grid;
+      }
+      .hidden {
+        display: none;
+      }
+      .inline-flex {
+        display: inline-flex;
+      }
+      .inline-grid {
+        display: inline-grid;
+      }
+      .size-1\.5 {
+        width: calc(var(--spacing) * 1.5);
+        height: calc(var(--spacing) * 1.5);
+      }
+      .size-4 {
+        width: calc(var(--spacing) * 4);
+        height: calc(var(--spacing) * 4);
+      }
+      .size-7 {
+        width: calc(var(--spacing) * 7);
+        height: calc(var(--spacing) * 7);
+      }
+      .size-8 {
+        width: calc(var(--spacing) * 8);
+        height: calc(var(--spacing) * 8);
+      }
+      .size-11 {
+        width: calc(var(--spacing) * 11);
+        height: calc(var(--spacing) * 11);
+      }
+      .size-12 {
+        width: calc(var(--spacing) * 12);
+        height: calc(var(--spacing) * 12);
+      }
+      .size-14 {
+        width: calc(var(--spacing) * 14);
+        height: calc(var(--spacing) * 14);
+      }
+      .h-\[70px\] {
+        height: 70px;
+      }
+      .min-h-11 {
+        min-height: calc(var(--spacing) * 11);
+      }
+      .min-h-12 {
+        min-height: calc(var(--spacing) * 12);
+      }
+      .min-h-14 {
+        min-height: calc(var(--spacing) * 14);
+      }
+      .min-h-\[calc\(100vh-70px\)\] {
+        min-height: calc(100vh - 70px);
+      }
+      .w-16 {
+        width: calc(var(--spacing) * 16);
+      }
+      .w-44 {
+        width: calc(var(--spacing) * 44);
+      }
+      .w-full {
+        width: 100%;
+      }
+      .max-w-full {
+        max-width: 100%;
+      }
+      .min-w-0 {
+        min-width: 0px;
+      }
+      .min-w-11 {
+        min-width: calc(var(--spacing) * 11);
+      }
+      .min-w-\[656px\] {
+        min-width: 656px;
+      }
+      .shrink-0 {
+        flex-shrink: 0;
+      }
+      .table-fixed {
+        table-layout: fixed;
+      }
+      .border-collapse {
+        border-collapse: collapse;
+      }
+      .grid-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .flex-col {
+        flex-direction: column;
+      }
+      .flex-wrap {
+        flex-wrap: wrap;
+      }
+      .place-items-center {
+        place-items: center;
+      }
+      .items-center {
+        align-items: center;
+      }
+      .items-start {
+        align-items: flex-start;
+      }
+      .justify-between {
+        justify-content: space-between;
+      }
+      .justify-center {
+        justify-content: center;
+      }
+      .gap-1 {
+        gap: var(--spacing);
+      }
+      .gap-1\.5 {
+        gap: calc(var(--spacing) * 1.5);
+      }
+      .gap-2 {
+        gap: calc(var(--spacing) * 2);
+      }
+      .gap-3 {
+        gap: calc(var(--spacing) * 3);
+      }
+      .gap-4 {
+        gap: calc(var(--spacing) * 4);
+      }
+      .gap-5 {
+        gap: calc(var(--spacing) * 5);
+      }
+      .gap-x-2 {
+        column-gap: calc(var(--spacing) * 2);
+      }
+      .gap-x-4 {
+        column-gap: calc(var(--spacing) * 4);
+      }
+      .gap-y-2 {
+        row-gap: calc(var(--spacing) * 2);
+      }
+      .overflow-x-auto {
+        overflow-x: auto;
+      }
+      .rounded-2xl {
+        border-radius: var(--radius-2xl);
+      }
+      .rounded-3xl {
+        border-radius: var(--radius-3xl);
+      }
+      .rounded-full {
+        border-radius: calc(infinity * 1px);
+      }
+      .rounded-sm {
+        border-radius: var(--radius-sm);
+      }
+      .rounded-xl {
+        border-radius: var(--radius-xl);
+      }
+      .border {
+        border-style: var(--tw-border-style);
+        border-width: 1px;
+      }
+      .border-0 {
+        border-style: var(--tw-border-style);
+        border-width: 0px;
+      }
+      .border-y {
+        border-block-style: var(--tw-border-style);
+        border-block-width: 1px;
+      }
+      .border-t {
+        border-top-style: var(--tw-border-style);
+        border-top-width: 1px;
+      }
+      .border-b {
+        border-bottom-style: var(--tw-border-style);
+        border-bottom-width: 1px;
+      }
+      .border-dashed {
+        --tw-border-style: dashed;
+        border-style: dashed;
+      }
+      .border-solid {
+        --tw-border-style: solid;
+        border-style: solid;
+      }
+      .border-ritm-on-surface-variant {
+        border-color: var(--color-ritm-on-surface-variant);
+      }
+      .border-ritm-outline {
+        border-color: var(--color-ritm-outline);
+      }
+      .bg-\[color-mix\(in_srgb\,var\(--habit-color\)_16\%\,white\)\] {
+        background-color: var(--habit-color);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in srgb,var(--habit-color) 16%,white);
+        }
+      }
+      .bg-ritm-primary {
+        background-color: var(--color-ritm-primary);
+      }
+      .bg-ritm-primary-container {
+        background-color: var(--color-ritm-primary-container);
+      }
+      .bg-ritm-surface {
+        background-color: var(--color-ritm-surface);
+      }
+      .bg-ritm-surface-container {
+        background-color: var(--color-ritm-surface-container);
+      }
+      .bg-transparent {
+        background-color: transparent;
+      }
+      .p-3\.5 {
+        padding: calc(var(--spacing) * 3.5);
+      }
+      .p-4 {
+        padding: calc(var(--spacing) * 4);
+      }
+      .p-5 {
+        padding: calc(var(--spacing) * 5);
+      }
+      .px-1 {
+        padding-inline: var(--spacing);
+      }
+      .px-2 {
+        padding-inline: calc(var(--spacing) * 2);
+      }
+      .px-2\.5 {
+        padding-inline: calc(var(--spacing) * 2.5);
+      }
+      .px-3 {
+        padding-inline: calc(var(--spacing) * 3);
+      }
+      .px-4 {
+        padding-inline: calc(var(--spacing) * 4);
+      }
+      .px-5 {
+        padding-inline: calc(var(--spacing) * 5);
+      }
+      .py-0\.5 {
+        padding-block: calc(var(--spacing) * 0.5);
+      }
+      .py-1\.5 {
+        padding-block: calc(var(--spacing) * 1.5);
+      }
+      .py-2 {
+        padding-block: calc(var(--spacing) * 2);
+      }
+      .py-2\.5 {
+        padding-block: calc(var(--spacing) * 2.5);
+      }
+      .py-3 {
+        padding-block: calc(var(--spacing) * 3);
+      }
+      .py-4 {
+        padding-block: calc(var(--spacing) * 4);
+      }
+      .py-5 {
+        padding-block: calc(var(--spacing) * 5);
+      }
+      .py-8 {
+        padding-block: calc(var(--spacing) * 8);
+      }
+      .pr-2 {
+        padding-right: calc(var(--spacing) * 2);
+      }
+      .pb-1 {
+        padding-bottom: var(--spacing);
+      }
+      .pl-4 {
+        padding-left: calc(var(--spacing) * 4);
+      }
+      .text-center {
+        text-align: center;
+      }
+      .text-left {
+        text-align: left;
+      }
+      .text-2xl {
+        font-size: var(--text-2xl);
+        line-height: var(--tw-leading, var(--text-2xl--line-height));
+      }
+      .text-3xl {
+        font-size: var(--text-3xl);
+        line-height: var(--tw-leading, var(--text-3xl--line-height));
+      }
+      .text-base {
+        font-size: var(--text-base);
+        line-height: var(--tw-leading, var(--text-base--line-height));
+      }
+      .text-lg {
+        font-size: var(--text-lg);
+        line-height: var(--tw-leading, var(--text-lg--line-height));
+      }
+      .text-lg\! {
+        font-size: var(--text-lg) !important;
+        line-height: var(--tw-leading, var(--text-lg--line-height)) !important;
+      }
+      .text-sm {
+        font-size: var(--text-sm);
+        line-height: var(--tw-leading, var(--text-sm--line-height));
+      }
+      .text-xl {
+        font-size: var(--text-xl);
+        line-height: var(--tw-leading, var(--text-xl--line-height));
+      }
+      .text-xl\! {
+        font-size: var(--text-xl) !important;
+        line-height: var(--tw-leading, var(--text-xl--line-height)) !important;
+      }
+      .text-xs {
+        font-size: var(--text-xs);
+        line-height: var(--tw-leading, var(--text-xs--line-height));
+      }
+      .text-\[11px\] {
+        font-size: 11px;
+      }
+      .leading-none {
+        --tw-leading: 1;
+        line-height: 1;
+      }
+      .leading-none\! {
+        --tw-leading: 1 !important;
+        line-height: 1 !important;
+      }
+      .leading-relaxed {
+        --tw-leading: var(--leading-relaxed);
+        line-height: var(--leading-relaxed);
+      }
+      .leading-snug {
+        --tw-leading: var(--leading-snug);
+        line-height: var(--leading-snug);
+      }
+      .leading-tight {
+        --tw-leading: var(--leading-tight);
+        line-height: var(--leading-tight);
+      }
+      .font-bold {
+        --tw-font-weight: var(--font-weight-bold);
+        font-weight: var(--font-weight-bold);
+      }
+      .font-medium {
+        --tw-font-weight: var(--font-weight-medium);
+        font-weight: var(--font-weight-medium);
+      }
+      .font-normal {
+        --tw-font-weight: var(--font-weight-normal);
+        font-weight: var(--font-weight-normal);
+      }
+      .font-semibold {
+        --tw-font-weight: var(--font-weight-semibold);
+        font-weight: var(--font-weight-semibold);
+      }
+      .font-semibold\! {
+        --tw-font-weight: var(--font-weight-semibold) !important;
+        font-weight: var(--font-weight-semibold) !important;
+      }
+      .tracking-normal {
+        --tw-tracking: var(--tracking-normal);
+        letter-spacing: var(--tracking-normal);
+      }
+      .tracking-tight {
+        --tw-tracking: var(--tracking-tight);
+        letter-spacing: var(--tracking-tight);
+      }
+      .tracking-wide {
+        --tw-tracking: var(--tracking-wide);
+        letter-spacing: var(--tracking-wide);
+      }
+      .wrap-anywhere {
+        overflow-wrap: anywhere;
+      }
+      .whitespace-nowrap {
+        white-space: nowrap;
+      }
+      .text-\[color\:color-mix\(in_srgb\,var\(--habit-color\)_65\%\,black\)\] {
+        color: var(--habit-color);
+        @supports (color: color-mix(in lab, red, red)) {
+          color: color-mix(in srgb,var(--habit-color) 65%,black);
+        }
+      }
+      .text-ritm-on-primary {
+        color: var(--color-ritm-on-primary);
+      }
+      .text-ritm-on-primary-container {
+        color: var(--color-ritm-on-primary-container);
+      }
+      .text-ritm-on-surface {
+        color: var(--color-ritm-on-surface);
+      }
+      .text-ritm-on-surface-variant {
+        color: var(--color-ritm-on-surface-variant);
+      }
+      .text-ritm-primary {
+        color: var(--color-ritm-primary);
+      }
+      .tabular-nums {
+        --tw-numeric-spacing: tabular-nums;
+        font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+      }
+      .\[contain\:inline-size\] {
+        contain: inline-size;
+      }
+      .\[background\:conic-gradient\(var\(--color-ritm-primary\)_var\(--progress\,0\%\)\,var\(--color-ritm-outline\)_0\)\] {
+        background: conic-gradient(var(--color-ritm-primary) var(--progress,0%),var(--color-ritm-outline) 0);
+      }
+      .last\:border-b-0:last-child {
+        border-bottom-style: var(--tw-border-style);
+        border-bottom-width: 0px;
+      }
+      @media (hover: hover) {
+        .hover\:bg-red-50:hover {
+          background-color: var(--color-red-50);
+        }
+        .hover\:bg-ritm-on-primary-container:hover {
+          background-color: var(--color-ritm-on-primary-container);
+        }
+        .hover\:bg-ritm-outline:hover {
+          background-color: var(--color-ritm-outline);
+        }
+        .hover\:text-red-700:hover {
+          color: var(--color-red-700);
+        }
+      }
+      .focus-visible\:outline-2:focus-visible {
+        outline-style: var(--tw-outline-style);
+        outline-width: 2px;
+      }
+      .focus-visible\:-outline-offset-2:focus-visible {
+        outline-offset: calc(2px * -1);
+      }
+      .focus-visible\:outline-ritm-primary:focus-visible {
+        outline-color: var(--color-ritm-primary);
+      }
+      .active\:bg-ritm-on-primary-container:active {
+        background-color: var(--color-ritm-on-primary-container);
+      }
+      @media (hover: hover) {
+        .enabled\:hover\:bg-ritm-primary-container:enabled:hover {
+          background-color: var(--color-ritm-primary-container);
+        }
+        .enabled\:hover\:brightness-95:enabled:hover {
+          --tw-brightness: brightness(95%);
+          filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
+        }
+      }
+      .disabled\:cursor-default:disabled {
+        cursor: default;
+      }
+      .disabled\:border-dashed:disabled {
+        --tw-border-style: dashed;
+        border-style: dashed;
+      }
+      .disabled\:border-ritm-on-surface-variant:disabled {
+        border-color: var(--color-ritm-on-surface-variant);
+      }
+      .disabled\:opacity-40:disabled {
+        opacity: 40%;
+      }
+      .disabled\:opacity-60:disabled {
+        opacity: 60%;
+      }
+      .aria-pressed\:border-transparent[aria-pressed="true"] {
+        border-color: transparent;
+      }
+      .aria-pressed\:bg-\[color-mix\(in_srgb\,var\(--habit-color\)_65\%\,black\)\][aria-pressed="true"] {
+        background-color: var(--habit-color);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in srgb,var(--habit-color) 65%,black);
+        }
+      }
+      .aria-pressed\:text-ritm-on-primary[aria-pressed="true"] {
+        color: var(--color-ritm-on-primary);
+      }
+      @media (width >= 521px) {
+        .min-\[521px\]\:px-\[22px\] {
+          padding-inline: 22px;
+        }
+      }
+      @media (width >= 801px) {
+        .min-\[801px\]\:fixed {
+          position: fixed;
+        }
+        .min-\[801px\]\:inset-y-0 {
+          inset-block: 0px;
+        }
+        .min-\[801px\]\:left-0 {
+          left: 0px;
+        }
+        .min-\[801px\]\:mb-8 {
+          margin-bottom: calc(var(--spacing) * 8);
+        }
+        .min-\[801px\]\:ml-\[202px\] {
+          margin-left: 202px;
+        }
+        .min-\[801px\]\:block {
+          display: block;
+        }
+        .min-\[801px\]\:flex {
+          display: flex;
+        }
+        .min-\[801px\]\:size-10 {
+          width: calc(var(--spacing) * 10);
+          height: calc(var(--spacing) * 10);
+        }
+        .min-\[801px\]\:h-auto {
+          height: auto;
+        }
+        .min-\[801px\]\:min-h-16 {
+          min-height: calc(var(--spacing) * 16);
+        }
+        .min-\[801px\]\:min-h-screen {
+          min-height: 100vh;
+        }
+        .min-\[801px\]\:w-\[202px\] {
+          width: 202px;
+        }
+        .min-\[801px\]\:flex-col {
+          flex-direction: column;
+        }
+        .min-\[801px\]\:items-stretch {
+          align-items: stretch;
+        }
+        .min-\[801px\]\:justify-start {
+          justify-content: flex-start;
+        }
+        .min-\[801px\]\:overflow-y-auto {
+          overflow-y: auto;
+        }
+        .min-\[801px\]\:border-r {
+          border-right-style: var(--tw-border-style);
+          border-right-width: 1px;
+        }
+        .min-\[801px\]\:border-b-0 {
+          border-bottom-style: var(--tw-border-style);
+          border-bottom-width: 0px;
+        }
+        .min-\[801px\]\:px-3 {
+          padding-inline: calc(var(--spacing) * 3);
+        }
+        .min-\[801px\]\:px-\[25px\] {
+          padding-inline: 25px;
+        }
+        .min-\[801px\]\:py-8 {
+          padding-block: calc(var(--spacing) * 8);
+        }
+        .min-\[801px\]\:text-3xl {
+          font-size: var(--text-3xl);
+          line-height: var(--tw-leading, var(--text-3xl--line-height));
+        }
+      }
+      @media (width >= 1101px) {
+        .min-\[1101px\]\:ml-\[242px\] {
+          margin-left: 242px;
+        }
+        .min-\[1101px\]\:size-16 {
+          width: calc(var(--spacing) * 16);
+          height: calc(var(--spacing) * 16);
+        }
+        .min-\[1101px\]\:w-\[242px\] {
+          width: 242px;
+        }
+        .min-\[1101px\]\:gap-4 {
+          gap: calc(var(--spacing) * 4);
+        }
+        .min-\[1101px\]\:p-5 {
+          padding: calc(var(--spacing) * 5);
+        }
+        .min-\[1101px\]\:px-5 {
+          padding-inline: calc(var(--spacing) * 5);
+        }
+        .min-\[1101px\]\:px-11 {
+          padding-inline: calc(var(--spacing) * 11);
+        }
+      }
+      @media (width >= 40rem) {
+        .sm\:col-span-1 {
+          grid-column: span 1 / span 1;
+        }
+        .sm\:grid-cols-3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .sm\:flex-row {
+          flex-direction: row;
+        }
+        .sm\:items-center {
+          align-items: center;
+        }
+        .sm\:justify-between {
+          justify-content: space-between;
+        }
+        .sm\:p-4 {
+          padding: calc(var(--spacing) * 4);
+        }
+        .sm\:p-7 {
+          padding: calc(var(--spacing) * 7);
+        }
+        .sm\:px-5 {
+          padding-inline: calc(var(--spacing) * 5);
+        }
+        .sm\:py-10 {
+          padding-block: calc(var(--spacing) * 10);
+        }
+        .sm\:text-4xl {
+          font-size: var(--text-4xl);
+          line-height: var(--tw-leading, var(--text-4xl--line-height));
+        }
+      }
+      @media (width >= 48rem) {
+        .md\:w-48 {
+          width: calc(var(--spacing) * 48);
+        }
+        .md\:gap-3 {
+          gap: calc(var(--spacing) * 3);
+        }
+        .md\:text-2xl\! {
+          font-size: var(--text-2xl) !important;
+          line-height: var(--tw-leading, var(--text-2xl--line-height)) !important;
+        }
+      }
+      @media (width >= 64rem) {
+        .lg\:w-\[28\%\] {
+          width: 28%;
+        }
+        .lg\:px-6 {
+          padding-inline: calc(var(--spacing) * 6);
+        }
+        .lg\:pl-6 {
+          padding-left: calc(var(--spacing) * 6);
+        }
+      }
+      .\[\&\>span\]\:ml-0\.5 > span {
+        margin-left: calc(var(--spacing) * 0.5);
+      }
+      .\[\&\>span\]\:text-lg > span {
+        font-size: var(--text-lg);
+        line-height: var(--tw-leading, var(--text-lg--line-height));
+      }
+    }
+    @property --tw-border-style {
+      syntax: "*";
+      inherits: false;
+      initial-value: solid;
+    }
+    @property --tw-leading {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-font-weight {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-tracking {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-ordinal {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-slashed-zero {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-numeric-figure {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-numeric-spacing {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-numeric-fraction {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-outline-style {
+      syntax: "*";
+      inherits: false;
+      initial-value: solid;
+    }
+    @property --tw-blur {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-brightness {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-contrast {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-grayscale {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-hue-rotate {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-invert {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-opacity {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-saturate {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-sepia {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-drop-shadow {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-drop-shadow-color {
+      syntax: "*";
+      inherits: false;
+    }
+    @property --tw-drop-shadow-alpha {
+      syntax: "<percentage>";
+      inherits: false;
+      initial-value: 100%;
+    }
+    @property --tw-drop-shadow-size {
+      syntax: "*";
+      inherits: false;
+    }
+    @layer properties {
+      @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+        *, ::before, ::after, ::backdrop {
+          --tw-border-style: solid;
+          --tw-leading: initial;
+          --tw-font-weight: initial;
+          --tw-tracking: initial;
+          --tw-ordinal: initial;
+          --tw-slashed-zero: initial;
+          --tw-numeric-figure: initial;
+          --tw-numeric-spacing: initial;
+          --tw-numeric-fraction: initial;
+          --tw-outline-style: solid;
+          --tw-blur: initial;
+          --tw-brightness: initial;
+          --tw-contrast: initial;
+          --tw-grayscale: initial;
+          --tw-hue-rotate: initial;
+          --tw-invert: initial;
+          --tw-opacity: initial;
+          --tw-saturate: initial;
+          --tw-sepia: initial;
+          --tw-drop-shadow: initial;
+          --tw-drop-shadow-color: initial;
+          --tw-drop-shadow-alpha: 100%;
+          --tw-drop-shadow-size: initial;
+        }
+      }
+    }
+  </style>
+  <!-- Исходная тема Tailwind. -->
+  <script type="text/plain" id="tailwind-source">
     @import "tailwindcss/theme.css" layer(theme);
     @import "tailwindcss/utilities.css" layer(utilities);
 
@@ -22,7 +908,14 @@
       --color-ritm-on-surface-variant: #625d70;
       --color-ritm-outline: #e4dfee;
     }
-  </style>
+  </script>
+  <script>
+    const tailwindSource = document.createElement('style');
+    tailwindSource.type = 'text/tailwindcss';
+    tailwindSource.textContent = document.getElementById('tailwind-source').textContent;
+    document.head.append(tailwindSource);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" async></script>
   <script src="model.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -54,7 +947,7 @@
       <span class="font-semibold">Мои привычки <span class="font-normal text-ritm-on-surface-variant">/ Обзор</span></span>
       <span class="text-ritm-on-surface-variant" id="today-date"></span>
     </header>
-    <div class="content">
+    <div class="content min-w-0">
       <section class="mb-6 flex flex-col items-start gap-5 rounded-3xl bg-ritm-surface-container p-5 text-ritm-on-surface sm:flex-row sm:items-center sm:justify-between sm:p-7 min-[801px]:mb-8">
         <div class="min-w-0">
           <p class="m-0 text-xs font-semibold tracking-wide text-ritm-on-primary-container">КАЖДЫЙ ДЕНЬ ИМЕЕТ ЗНАЧЕНИЕ</p>
@@ -67,7 +960,7 @@
         </button>
       </section>
       <div id="storage-warning" class="warning" role="alert" hidden></div>
-      <section class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 min-[801px]:mb-8 min-[1101px]:gap-4" aria-label="Прогресс за сегодня">
+      <section class="mb-6 grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 min-[801px]:mb-8 min-[1101px]:gap-4" aria-label="Прогресс за сегодня">
         <article class="min-w-0 rounded-3xl border border-solid border-ritm-outline bg-ritm-surface p-3.5 sm:p-4 min-[1101px]:p-5">
           <div class="text-sm leading-snug font-medium text-ritm-on-surface-variant">Всего привычек</div>
           <div class="mt-2 flex flex-wrap items-center justify-between gap-1">
@@ -96,26 +989,47 @@
           </div>
         </article>
       </section>
-      <section class="tracker" aria-labelledby="tracker-title">
-        <div class="tracker-toolbar">
-          <div>
-            <h2 id="tracker-title">Твоя неделя</h2>
-            <p id="week-label"></p>
-            <p>Итог недели <strong id="week-summary"></strong></p>
+      <section class="min-w-0 rounded-3xl border border-solid border-ritm-outline bg-ritm-surface" aria-labelledby="tracker-title">
+        <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-5 lg:px-6">
+          <div class="min-w-0">
+            <h2 class="text-xl! font-semibold! text-ritm-on-surface md:text-2xl!" id="tracker-title">Твоя неделя</h2>
+            <p class="mt-1 mb-0 text-sm text-ritm-on-surface-variant" id="week-label"></p>
+            <p class="mt-2 mb-0 inline-flex flex-wrap gap-x-2 rounded-xl bg-ritm-primary-container px-3 py-1.5 text-sm text-ritm-on-primary-container">Итог недели <strong class="tabular-nums" id="week-summary"></strong></p>
           </div>
-          <div class="week-controls"><button id="previous-week" class="icon-button" aria-label="Предыдущая неделя">‹</button><button id="current-week" class="text-button">Сегодня</button><button id="next-week" class="icon-button" aria-label="Следующая неделя">›</button></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="previous-week" class="grid size-11 place-items-center rounded-full border border-solid border-ritm-outline bg-ritm-surface text-ritm-on-primary-container enabled:hover:bg-ritm-primary-container" aria-label="Предыдущая неделя"><span class="text-2xl leading-none" aria-hidden="true">‹</span></button>
+            <button type="button" id="current-week" class="min-h-11 min-w-11 rounded-full border-0 bg-ritm-primary-container px-4 text-ritm-on-primary-container hover:bg-ritm-outline"><span class="text-sm font-semibold">Сегодня</span></button>
+            <button type="button" id="next-week" class="grid size-11 place-items-center rounded-full border border-solid border-ritm-outline bg-ritm-surface text-ritm-on-primary-container enabled:hover:bg-ritm-primary-container disabled:cursor-default disabled:opacity-40" aria-label="Следующая неделя"><span class="text-2xl leading-none" aria-hidden="true">›</span></button>
+          </div>
         </div>
-        <div class="table-scroll relative">
-          <table>
-            <thead>
-              <tr id="days-header"><th scope="col" class="habit-column">ПРИВЫЧКА</th></tr>
-              <tr id="days-summary" class="day-summary-row"><th scope="row" class="habit-column">Итоги по дням</th></tr>
+        <div class="relative w-full min-w-0 overflow-x-auto [contain:inline-size] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ritm-primary" role="region" aria-labelledby="tracker-title" tabindex="0">
+          <table class="w-full min-w-[656px] table-fixed border-collapse text-center">
+            <thead class="bg-ritm-surface-container text-ritm-on-surface-variant">
+              <tr class="border-0 border-y border-solid border-ritm-outline" id="days-header">
+                <th scope="col" class="w-44 py-3 pl-4 text-left text-xs font-semibold tracking-wide md:w-48 lg:w-[28%] lg:pl-6">ПРИВЫЧКА</th>
+              </tr>
+              <tr class="border-0 border-b border-solid border-ritm-outline bg-ritm-primary-container text-xs leading-tight text-ritm-on-primary-container" id="days-summary">
+                <th scope="row" class="py-2 pl-4 text-left font-semibold lg:pl-6">Итоги по дням</th>
+              </tr>
             </thead>
             <tbody id="habit-list"></tbody>
           </table>
         </div>
-        <div class="empty" id="empty"><div class="empty-icon" aria-hidden="true">✦</div><h3>Всё начинается с одной привычки</h3><p>Читать, гулять или пить больше воды.<br>Выбери маленький шаг для себя.</p><button class="primary" id="empty-add">＋ Добавить первую привычку</button></div>
-        <div class="tracker-footer"><span><i class="legend-dot"></i> Выполнено <i class="legend-empty"></i> Ещё впереди</span><span>Нажми на день, чтобы отметить</span></div>
+        <div class="px-4 py-8 text-center sm:py-10" id="empty">
+          <div class="mx-auto grid size-12 place-items-center rounded-2xl bg-ritm-primary-container text-2xl text-ritm-on-primary-container" aria-hidden="true">✦</div>
+          <h3 class="mt-3 mb-0 text-lg font-semibold text-ritm-on-surface">Всё начинается с одной привычки</h3>
+          <p class="mt-2 mb-4 text-sm leading-relaxed text-ritm-on-surface-variant">Читать, гулять или пить больше воды.<br>Выбери маленький шаг для себя.</p>
+          <button type="button" class="inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 rounded-full border-0 bg-ritm-primary px-4 py-2 text-ritm-on-primary hover:bg-ritm-on-primary-container" id="empty-add">
+            <span class="text-lg leading-none" aria-hidden="true">＋</span><span class="text-sm font-semibold">Добавить первую привычку</span>
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-0 border-t border-solid border-ritm-outline px-4 py-4 text-xs text-ritm-on-surface-variant sm:px-5 lg:px-6">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span class="inline-flex items-center gap-1.5"><span class="grid size-4 place-items-center rounded-sm bg-ritm-primary text-ritm-on-primary" aria-hidden="true">✓</span> Выполнено</span>
+            <span class="inline-flex items-center gap-1.5"><span class="size-4 rounded-sm border border-dashed border-ritm-on-surface-variant bg-ritm-surface-container" aria-hidden="true"></span> Ещё впереди</span>
+          </div>
+          <span>Нажми на день, чтобы отметить</span>
+        </div>
       </section>
       <div class="bottom-note"><span aria-hidden="true">✧</span> Постоянство важнее совершенства. Ты уже на верном пути.</div>
     </div>

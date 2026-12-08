@@ -85,28 +85,51 @@
     while (header.children.length > 1) header.lastChild.remove();
     for (const date of dates) {
       const key = M.dateKey(date);
-      const th = el('th', key === todayKey ? 'is-today' : '');
+      const isToday = key === todayKey;
+      const th = el('th','px-1 py-2 text-xs font-semibold');
       th.scope = 'col';
-      th.append(el('span','day-name',format(date,{weekday:'short'})),el('span','day-date',date.getDate()));
+      if (isToday) th.setAttribute('aria-current','date');
+      const day = el('div','flex flex-col items-center gap-1');
+      const dayName = el('span',isToday ? 'text-ritm-on-primary-container' : '',format(date,{weekday:'short'}));
+      const dayDate = el('span','grid size-7 place-items-center rounded-full tabular-nums',date.getDate());
+      if (isToday) dayDate.classList.add('bg-ritm-primary','text-ritm-on-primary');
+      day.append(dayName,dayDate);
+      th.append(day);
       header.append(th);
       const count = weekly.byDay[key];
       const daySummary = count === undefined
-        ? el('td','day-summary day-summary-future','Ещё впереди')
-        : el('td','day-summary',`${count} из ${habits.length}`);
+        ? el('td','px-1 py-2 font-normal text-ritm-on-surface-variant','Ещё впереди')
+        : el('td','px-1 py-2 font-semibold tabular-nums',`${count} из ${habits.length}`);
       daySummaries.push(daySummary);
     }
-    const actions = el('th'); actions.scope = 'col'; actions.append(el('span','sr-only','Действия')); header.append(actions);
+    const actions = el('th','w-16');
+    actions.scope = 'col';
+    actions.append(el('span','sr-only','Действия'));
+    header.append(actions);
     summary.replaceChildren(summary.firstElementChild,...daySummaries,el('td'));
     const list = $('habit-list'); list.replaceChildren();
     for (const habit of habits) {
-      const row = el('tr'); row.style.setProperty('--habit-color',colors[habit.color]);
-      const title = el('td','habit-cell'), info = el('div','habit-info'), text = el('span','habit-title',habit.name);
-      text.append(el('span','habit-subtitle','Каждый день'));
-      text.append(el('span','habit-week-summary',`За неделю ${weekly.byHabit[habit.id]} из ${weekly.dayCount}`));
-      info.append(el('span','habit-symbol','✦'),text); title.append(info); row.append(title);
+      const row = el('tr','border-0 border-b border-solid border-ritm-outline last:border-b-0');
+      row.style.setProperty('--habit-color',colors[habit.color]);
+      const title = el('th','py-3 pr-2 pl-4 text-left font-normal lg:pl-6');
+      title.scope = 'row';
+      const info = el('div','flex items-start gap-2 md:gap-3');
+      const details = el('div','grid min-w-0 gap-1.5');
+      details.append(
+        el('span','text-sm leading-snug font-medium wrap-anywhere text-ritm-on-surface',habit.name),
+        el('span','text-xs leading-snug text-ritm-on-surface-variant','Каждый день'),
+        el('span','text-xs leading-snug font-semibold tabular-nums text-ritm-on-primary-container',`За неделю ${weekly.byHabit[habit.id]} из ${weekly.dayCount}`)
+      );
+      const symbol = el('span','grid size-8 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--habit-color)_16%,white)] text-[color:color-mix(in_srgb,var(--habit-color)_65%,black)]','✦');
+      symbol.setAttribute('aria-hidden','true');
+      info.append(symbol,details);
+      title.append(info);
+      row.append(title);
       for (const date of dates) {
         const key = M.dateKey(date), checked = habit.days.includes(key);
-        const cell = el('td'), button = el('button',`check-day${checked ? ' checked' : ''}`,checked ? '✓' : '');
+        const cell = el('td','px-1 py-2.5');
+        const button = el('button','check-day inline-grid size-11 place-items-center rounded-xl border border-solid border-ritm-outline bg-ritm-surface-container text-lg! leading-none! font-semibold! enabled:hover:brightness-95 disabled:cursor-default disabled:border-dashed disabled:border-ritm-on-surface-variant disabled:opacity-60 aria-pressed:border-transparent aria-pressed:bg-[color-mix(in_srgb,var(--habit-color)_65%,black)] aria-pressed:text-ritm-on-primary',checked ? '✓' : '');
+        button.type = 'button';
         button.disabled = key > todayKey;
         button.setAttribute('aria-label',`${habit.name}, ${format(date,{day:'numeric',month:'long',year:'numeric'})}`);
         button.setAttribute('aria-pressed',String(checked));
@@ -127,7 +150,10 @@
         cell.append(button); row.append(cell);
       }
       row.dataset.id = habit.id;
-      const deleteCell = el('td'), remove = el('button','delete-button','×');
+      const deleteCell = el('td','py-2.5');
+      const remove = el('button','inline-grid size-11 place-items-center rounded-full border-0 bg-transparent text-ritm-on-surface-variant hover:bg-red-50 hover:text-red-700');
+      remove.type = 'button';
+      remove.append(el('span','text-2xl leading-none','×'));
       remove.setAttribute('aria-label',`Удалить привычку «${habit.name}»`);
       remove.addEventListener('click',() => {
         pendingDelete = habit.id;
