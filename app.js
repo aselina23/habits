@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id);
   const colors = {violet:'#8064df', blue:'#528bcf', green:'#42a385', orange:'#d49a51'};
   let habits = [], weekOffset = 0, pendingDelete = null, storedData;
+  let addTrigger;
   const today = () => M.dateKey(new Date());
   const format = (date, options) => date.toLocaleDateString('ru-RU', options);
   function warn(message) { $('storage-warning').textContent = message; $('storage-warning').hidden = false; }
@@ -63,6 +64,10 @@
     return node;
   }
   function render() {
+    const list = $('habit-list');
+    const active = document.activeElement;
+    const focusedRow = list.contains(active) ? active.closest('tr') : null;
+    let nextFocus;
     const now = new Date();
     const todayKey = M.dateKey(now);
     $('today-date').textContent = format(now, {day:'numeric',month:'long',year:'numeric'});
@@ -107,7 +112,7 @@
     actions.append(el('span','sr-only','Действия'));
     header.append(actions);
     summary.replaceChildren(summary.firstElementChild,...daySummaries,el('td'));
-    const list = $('habit-list'); list.replaceChildren();
+    list.replaceChildren();
     for (const habit of habits) {
       const row = el('tr','border-0 border-b border-solid border-ritm-outline last:border-b-0');
       row.style.setProperty('--habit-color',colors[habit.color]);
@@ -128,9 +133,11 @@
       for (const date of dates) {
         const key = M.dateKey(date), checked = habit.days.includes(key);
         const cell = el('td','px-1 py-2.5');
-        const button = el('button','check-day inline-grid size-11 place-items-center rounded-xl border border-solid border-ritm-outline bg-ritm-surface-container text-lg! leading-none! font-semibold! enabled:hover:brightness-95 disabled:cursor-default disabled:border-dashed disabled:border-ritm-on-surface-variant disabled:opacity-60 aria-pressed:border-transparent aria-pressed:bg-[color-mix(in_srgb,var(--habit-color)_65%,black)] aria-pressed:text-ritm-on-primary',checked ? '✓' : '');
+        const button = el('button','check-day ritm-focus inline-grid size-11 place-items-center rounded-xl border border-solid border-ritm-control-outline bg-ritm-surface-container text-lg! leading-none! font-semibold! enabled:hover:brightness-95 disabled:cursor-default disabled:border-dashed disabled:border-ritm-on-surface-variant disabled:opacity-60 aria-pressed:border-transparent aria-pressed:bg-[color-mix(in_srgb,var(--habit-color)_65%,black)] aria-pressed:text-ritm-on-primary',checked ? '✓' : '');
         button.type = 'button';
         button.disabled = key > todayKey;
+        button.dataset.day = key;
+        if (!button.disabled && focusedRow?.dataset.id === habit.id && active.dataset.day === key) nextFocus = button;
         button.setAttribute('aria-label',`${habit.name}, ${format(date,{day:'numeric',month:'long',year:'numeric'})}`);
         button.setAttribute('aria-pressed',String(checked));
         button.addEventListener('click',async () => {
@@ -139,11 +146,9 @@
             if (!savedHabit || savedHabit.days.includes(key) !== checked) return current;
             return M.toggleDay(current,habit.id,key,today());
           })) {
-            const newRow = Array.from(list.children).find(r => r.dataset.id === habit.id);
-            const newButton = newRow?.querySelectorAll('.check-day')[dates.indexOf(date)];
-            if (newButton) {
-              $('announcement').textContent = newButton.getAttribute('aria-pressed') === 'true' ? 'Выполнение отмечено.' : 'Отметка снята.';
-              newButton.focus();
+            const savedHabit = habits.find(item => item.id === habit.id);
+            if (savedHabit) {
+              $('announcement').textContent = savedHabit.days.includes(key) ? 'Выполнение отмечено.' : 'Отметка снята.';
             }
           }
         });
@@ -151,8 +156,9 @@
       }
       row.dataset.id = habit.id;
       const deleteCell = el('td','py-2.5');
-      const remove = el('button','inline-grid size-11 place-items-center rounded-full border-0 bg-transparent text-ritm-on-surface-variant hover:bg-red-50 hover:text-red-700');
+      const remove = el('button','delete-habit ritm-focus inline-grid size-11 place-items-center rounded-full border-0 bg-transparent text-ritm-on-surface-variant hover:bg-red-50 hover:text-red-700');
       remove.type = 'button';
+      if (focusedRow?.dataset.id === habit.id && !active.dataset.day) nextFocus = remove;
       remove.append(el('span','text-2xl leading-none','×'));
       remove.setAttribute('aria-label',`Удалить привычку «${habit.name}»`);
       remove.addEventListener('click',() => {
@@ -164,33 +170,67 @@
       deleteCell.append(remove); row.append(deleteCell); list.append(row);
     }
     $('empty').hidden = habits.length > 0;
+    if (nextFocus) nextFocus.focus({preventScroll:true});
+    else if (focusedRow) $('week-table-scroll').focus();
   }
-  function openAdd() { $('add-form').reset(); $('form-error').textContent = ''; $('habit-name').removeAttribute('aria-invalid'); $('add-dialog').showModal(); $('habit-name').focus(); }
+  function openAdd(event) {
+    addTrigger = event.currentTarget;
+    $('add-form').reset();
+    $('form-error').textContent = '';
+    $('habit-name').removeAttribute('aria-invalid');
+    $('add-dialog').showModal();
+    $('habit-name').focus();
+  }
   $('open-add').addEventListener('click',openAdd);
   $('empty-add').addEventListener('click',openAdd);
-  for (const id of ['close-add','cancel-add']) $(id).addEventListener('click',() => $('add-dialog').close());
+  function closeAdd() {
+    if (!$('add-dialog').open) return;
+    $('add-dialog').close();
+    (addTrigger === $('empty-add') && $('empty').hidden ? $('open-add') : addTrigger).focus();
+  }
+  $('add-dialog').addEventListener('cancel',event => {
+    event.preventDefault();
+    closeAdd();
+  });
+  for (const id of ['close-add','cancel-add']) $(id).addEventListener('click',closeAdd);
   $('add-form').addEventListener('submit',async event => {
     event.preventDefault();
     const {value: name} = $('habit-name');
     const color = new FormData($('add-form')).get('color');
     try {
-      if (await save(current => M.addHabit(current,name,color,crypto.randomUUID()))) { $('add-dialog').close(); $('announcement').textContent = 'Привычка добавлена.'; }
+      if (await save(current => M.addHabit(current,name,color,crypto.randomUUID()))) {
+        closeAdd();
+        $('announcement').textContent = 'Привычка добавлена.';
+      }
       else $('form-error').textContent = 'Не удалось сохранить привычку. Проверьте хранилище браузера.';
     } catch (error) { $('form-error').textContent = error.message; $('habit-name').setAttribute('aria-invalid','true'); $('habit-name').focus(); }
   });
   $('previous-week').addEventListener('click',() => { weekOffset--; render(); });
-  $('next-week').addEventListener('click',() => { weekOffset = Math.min(0,weekOffset + 1); render(); });
+  $('next-week').addEventListener('click',() => {
+    const moveFocus = document.activeElement === $('next-week');
+    weekOffset = Math.min(0,weekOffset + 1);
+    render();
+    if (weekOffset === 0 && moveFocus) $('current-week').focus();
+  });
   $('current-week').addEventListener('click',() => { weekOffset = 0; render(); });
-  $('cancel-delete').addEventListener('click',() => $('delete-dialog').close());
-  $('delete-dialog').addEventListener('close',() => { pendingDelete = null; });
+  function closeDelete(focusTarget) {
+    const row = Array.from($('habit-list').rows).find(item => item.dataset.id === pendingDelete);
+    pendingDelete = null;
+    $('delete-dialog').close();
+    (focusTarget ?? row?.querySelector('.delete-habit') ?? $('week-table-scroll')).focus();
+  }
+  $('cancel-delete').addEventListener('click',() => closeDelete());
+  $('delete-dialog').addEventListener('cancel',event => {
+    event.preventDefault();
+    closeDelete();
+  });
   $('confirm-delete').addEventListener('click',async () => {
     const id = pendingDelete;
     if (id && await save(current => M.deleteHabit(current,id))) {
-      $('delete-dialog').close();
+      if (pendingDelete === id) closeDelete($('open-add'));
       $('announcement').textContent = 'Привычка удалена.';
-      $('open-add').focus();
     } else if (id) {
-      $('delete-dialog').close();
+      if (pendingDelete === id) closeDelete();
       $('storage-warning').scrollIntoView({block:'center'});
     }
   });

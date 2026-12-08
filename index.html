@@ -58,6 +58,7 @@
         --color-ritm-on-surface: #252735;
         --color-ritm-on-surface-variant: #625d70;
         --color-ritm-outline: #e4dfee;
+        --color-ritm-control-outline: #887ba5;
         --color-ritm-error: #a52a42;
         --color-ritm-error-container: #fce8ed;
         --color-ritm-on-error: #fff;
@@ -369,6 +370,9 @@
       }
       .border-ritm-outline {
         border-color: var(--color-ritm-outline);
+      }
+      .border-ritm-control-outline {
+        border-color: var(--color-ritm-control-outline);
       }
       .border-transparent {
         border-color: transparent;
@@ -705,6 +709,10 @@
       }
       .focus-visible\:outline-ritm-primary:focus-visible {
         outline-color: var(--color-ritm-primary);
+      }
+      .ritm-focus:focus-visible {
+        outline: 3px solid var(--color-ritm-on-primary-container);
+        outline-offset: 2px;
       }
       .active\:bg-ritm-on-primary-container:active {
         background-color: var(--color-ritm-on-primary-container);
@@ -1203,10 +1211,18 @@
       --color-ritm-on-surface: #252735;
       --color-ritm-on-surface-variant: #625d70;
       --color-ritm-outline: #e4dfee;
+      --color-ritm-control-outline: #887ba5;
       --color-ritm-error: #a52a42;
       --color-ritm-error-container: #fce8ed;
       --color-ritm-on-error: #fff;
       --color-ritm-scrim: #302840;
+    }
+
+    @utility ritm-focus {
+      &:focus-visible {
+        outline: 3px solid var(--color-ritm-on-primary-container);
+        outline-offset: 2px;
+      }
     }
   </script>
   <script>
@@ -1221,13 +1237,13 @@
 </head>
 <body>
   <aside class="flex h-[70px] items-center justify-between gap-2 border-0 border-b border-solid border-ritm-outline bg-ritm-surface px-4 min-[801px]:fixed min-[801px]:inset-y-0 min-[801px]:left-0 min-[801px]:h-auto min-[801px]:w-[202px] min-[801px]:flex-col min-[801px]:items-stretch min-[801px]:justify-start min-[801px]:overflow-y-auto min-[801px]:border-r min-[801px]:border-b-0 min-[801px]:px-3 min-[801px]:py-8 min-[1101px]:w-[242px] min-[1101px]:px-5">
-    <a class="flex shrink-0 items-center gap-2" href="./" aria-label="Ритм — главная">
+    <a class="ritm-focus flex shrink-0 items-center gap-2" href="./" aria-label="Ритм — главная">
       <span class="relative grid size-8 place-items-center rounded-xl bg-ritm-primary pb-1 text-2xl leading-none font-bold text-ritm-on-primary min-[801px]:size-10" aria-hidden="true">р<span class="absolute right-1 bottom-1 text-sm">•</span></span>
       <span class="text-2xl font-bold tracking-tight text-ritm-on-surface min-[801px]:text-3xl">ритм</span>
     </a>
     <div class="mt-10 hidden px-3 text-xs font-medium text-ritm-on-surface-variant min-[801px]:block">ЛИЧНОЕ ПРОСТРАНСТВО</div>
     <nav aria-label="Основная навигация">
-      <a class="flex min-h-11 items-center gap-2 rounded-full bg-ritm-primary-container px-2.5 text-xs font-semibold hover:bg-ritm-outline min-[801px]:px-3" href="#habits" aria-current="location">
+      <a class="ritm-focus flex min-h-11 items-center gap-2 rounded-full bg-ritm-primary-container px-2.5 text-xs font-semibold hover:bg-ritm-outline min-[801px]:px-3" href="#habits" aria-current="location">
         <span class="text-base text-ritm-on-primary-container" aria-hidden="true">▦</span>
         <span class="text-ritm-on-primary-container">Мои привычки</span>
         <span class="ml-auto rounded-full bg-ritm-surface px-2 py-0.5 tabular-nums text-ritm-on-primary-container" id="nav-count">0</span>
@@ -1254,7 +1270,7 @@
           <h1 class="mt-2 mb-0 text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">Поймай свой ритм<span class="text-ritm-primary">.</span></h1>
           <p class="mt-2 mb-0 text-sm leading-relaxed text-ritm-on-surface-variant">Создавай привычки, к которым хочется возвращаться.</p>
         </div>
-        <button type="button" class="inline-flex min-h-12 max-w-full shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-ritm-primary px-5 py-2.5 text-center text-ritm-on-primary hover:bg-ritm-on-primary-container active:bg-ritm-on-primary-container" id="open-add">
+        <button type="button" class="ritm-focus inline-flex min-h-12 max-w-full shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-ritm-primary px-5 py-2.5 text-center text-ritm-on-primary hover:bg-ritm-on-primary-container active:bg-ritm-on-primary-container" id="open-add">
           <span class="text-lg leading-none" aria-hidden="true">＋</span>
           <span class="text-sm font-semibold">Новая привычка</span>
         </button>
@@ -1297,12 +1313,12 @@
             <p class="mt-2 mb-0 inline-flex flex-wrap gap-x-2 rounded-xl bg-ritm-primary-container px-3 py-1.5 text-sm text-ritm-on-primary-container">Итог недели <strong class="tabular-nums" id="week-summary"></strong></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="previous-week" class="grid size-11 place-items-center rounded-full border border-solid border-ritm-outline bg-ritm-surface text-ritm-on-primary-container enabled:hover:bg-ritm-primary-container" aria-label="Предыдущая неделя"><span class="text-2xl leading-none" aria-hidden="true">‹</span></button>
-            <button type="button" id="current-week" class="min-h-11 min-w-11 rounded-full border-0 bg-ritm-primary-container px-4 text-ritm-on-primary-container hover:bg-ritm-outline"><span class="text-sm font-semibold">Сегодня</span></button>
-            <button type="button" id="next-week" class="grid size-11 place-items-center rounded-full border border-solid border-ritm-outline bg-ritm-surface text-ritm-on-primary-container enabled:hover:bg-ritm-primary-container disabled:cursor-default disabled:opacity-40" aria-label="Следующая неделя"><span class="text-2xl leading-none" aria-hidden="true">›</span></button>
+            <button type="button" id="previous-week" class="ritm-focus grid size-11 place-items-center rounded-full border border-solid border-ritm-control-outline bg-ritm-surface text-ritm-on-primary-container enabled:hover:bg-ritm-primary-container" aria-label="Предыдущая неделя"><span class="text-2xl leading-none" aria-hidden="true">‹</span></button>
+            <button type="button" id="current-week" class="ritm-focus min-h-11 min-w-11 rounded-full border-0 bg-ritm-primary-container px-4 text-ritm-on-primary-container hover:bg-ritm-outline"><span class="text-sm font-semibold">Сегодня</span></button>
+            <button type="button" id="next-week" class="ritm-focus grid size-11 place-items-center rounded-full border border-solid border-ritm-control-outline bg-ritm-surface text-ritm-on-primary-container enabled:hover:bg-ritm-primary-container disabled:cursor-default disabled:opacity-40" aria-label="Следующая неделя"><span class="text-2xl leading-none" aria-hidden="true">›</span></button>
           </div>
         </div>
-        <div class="relative w-full min-w-0 overflow-x-auto [contain:inline-size] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ritm-primary" role="region" aria-labelledby="tracker-title" tabindex="0">
+        <div class="relative w-full min-w-0 overflow-x-auto [contain:inline-size] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ritm-primary" id="week-table-scroll" role="region" aria-labelledby="tracker-title" tabindex="0">
           <table class="w-full min-w-[656px] table-fixed border-collapse text-center">
             <thead class="bg-ritm-surface-container text-ritm-on-surface-variant">
               <tr class="border-0 border-y border-solid border-ritm-outline" id="days-header">
@@ -1319,7 +1335,7 @@
           <div class="mx-auto grid size-12 place-items-center rounded-2xl bg-ritm-primary-container text-2xl text-ritm-on-primary-container" aria-hidden="true">✦</div>
           <h3 class="mt-3 mb-0 text-lg font-semibold text-ritm-on-surface">Всё начинается с одной привычки</h3>
           <p class="mt-2 mb-4 text-sm leading-relaxed text-ritm-on-surface-variant">Читать, гулять или пить больше воды.<br>Выбери маленький шаг для себя.</p>
-          <button type="button" class="inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 rounded-full border-0 bg-ritm-primary px-4 py-2 text-ritm-on-primary hover:bg-ritm-on-primary-container" id="empty-add">
+          <button type="button" class="ritm-focus inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 rounded-full border-0 bg-ritm-primary px-4 py-2 text-ritm-on-primary hover:bg-ritm-on-primary-container" id="empty-add">
             <span class="text-lg leading-none" aria-hidden="true">＋</span><span class="text-sm font-semibold">Добавить первую привычку</span>
           </button>
         </div>
@@ -1331,15 +1347,15 @@
           <span>Нажми на день, чтобы отметить</span>
         </div>
       </section>
-      <div class="bottom-note"><span aria-hidden="true">✧</span> Постоянство важнее совершенства. Ты уже на верном пути.</div>
+      <div class="mt-5 px-3 text-center text-xs leading-relaxed text-ritm-on-surface-variant"><span aria-hidden="true">✧</span> Постоянство важнее совершенства. Ты уже на верном пути.</div>
     </div>
-    <footer class="page-footer"><span>ритм <span class="footer-divider">/</span> пространство для твоего роста</span><span>Без спешки. В своём темпе.</span></footer>
+    <footer class="mt-auto flex flex-wrap justify-between gap-2 px-4 py-5 text-xs leading-relaxed text-ritm-on-surface-variant min-[801px]:px-[25px] min-[1101px]:px-11"><span>ритм <span aria-hidden="true">/</span> пространство для твоего роста</span><span>Без спешки. В своём темпе.</span></footer>
   </main>
   <dialog id="add-dialog" aria-labelledby="add-title" aria-describedby="add-description" class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-[28px] border-0 bg-ritm-surface-container p-5 text-ritm-on-surface shadow-xl backdrop:bg-ritm-scrim/45 backdrop:backdrop-blur-xs sm:p-6 md:max-w-lg lg:p-8">
     <form id="add-form" novalidate>
       <div class="flex items-center justify-between gap-2">
         <h2 class="m-0 text-2xl font-semibold" id="add-title">Новая привычка</h2>
-        <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full border-0 bg-transparent text-ritm-on-primary-container hover:bg-ritm-primary-container" id="close-add" aria-label="Закрыть"><span class="text-2xl leading-none" aria-hidden="true">×</span></button>
+        <button type="button" class="ritm-focus grid size-11 shrink-0 place-items-center rounded-full border-0 bg-transparent text-ritm-on-primary-container hover:bg-ritm-primary-container" id="close-add" aria-label="Закрыть"><span class="text-2xl leading-none" aria-hidden="true">×</span></button>
       </div>
       <p class="mt-1 mb-5 text-sm leading-relaxed text-ritm-on-surface-variant" id="add-description">Начни с чего-то небольшого и посильного.</p>
       <label class="block text-sm font-medium" for="habit-name">Название привычки</label>
@@ -1349,30 +1365,30 @@
         <div class="flex flex-wrap gap-2 sm:gap-3">
           <label class="relative inline-grid size-11 cursor-pointer">
             <input class="peer absolute inset-0 m-0 size-11 cursor-pointer opacity-0" type="radio" name="color" value="violet" checked>
-            <span class="pointer-events-none grid size-11 place-items-center rounded-full border-2 border-solid border-transparent peer-checked:border-ritm-on-primary-container peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ritm-primary" aria-hidden="true"><span class="size-7 rounded-full bg-[#8064df]"></span></span>
+            <span class="pointer-events-none grid size-11 place-items-center rounded-full border-2 border-solid border-transparent peer-checked:border-ritm-on-primary-container peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ritm-primary" aria-hidden="true"><span class="size-7 rounded-full border border-solid border-ritm-control-outline bg-[#8064df]"></span></span>
             <span class="sr-only">Фиолетовый</span>
           </label>
           <label class="relative inline-grid size-11 cursor-pointer">
             <input class="peer absolute inset-0 m-0 size-11 cursor-pointer opacity-0" type="radio" name="color" value="blue">
-            <span class="pointer-events-none grid size-11 place-items-center rounded-full border-2 border-solid border-transparent peer-checked:border-ritm-on-primary-container peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ritm-primary" aria-hidden="true"><span class="size-7 rounded-full bg-[#528bcf]"></span></span>
+            <span class="pointer-events-none grid size-11 place-items-center rounded-full border-2 border-solid border-transparent peer-checked:border-ritm-on-primary-container peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ritm-primary" aria-hidden="true"><span class="size-7 rounded-full border border-solid border-ritm-control-outline bg-[#528bcf]"></span></span>
             <span class="sr-only">Синий</span>
           </label>
           <label class="relative inline-grid size-11 cursor-pointer">
             <input class="peer absolute inset-0 m-0 size-11 cursor-pointer opacity-0" type="radio" name="color" value="green">
-            <span class="pointer-events-none grid size-11 place-items-center rounded-full border-2 border-solid border-transparent peer-checked:border-ritm-on-primary-container peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ritm-primary" aria-hidden="true"><span class="size-7 rounded-full bg-[#42a385]"></span></span>
+            <span class="pointer-events-none grid size-11 place-items-center rounded-full border-2 border-solid border-transparent peer-checked:border-ritm-on-primary-container peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ritm-primary" aria-hidden="true"><span class="size-7 rounded-full border border-solid border-ritm-control-outline bg-[#42a385]"></span></span>
             <span class="sr-only">Зелёный</span>
           </label>
           <label class="relative inline-grid size-11 cursor-pointer">
             <input class="peer absolute inset-0 m-0 size-11 cursor-pointer opacity-0" type="radio" name="color" value="orange">
-            <span class="pointer-events-none grid size-11 place-items-center rounded-full border-2 border-solid border-transparent peer-checked:border-ritm-on-primary-container peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ritm-primary" aria-hidden="true"><span class="size-7 rounded-full bg-[#d49a51]"></span></span>
+            <span class="pointer-events-none grid size-11 place-items-center rounded-full border-2 border-solid border-transparent peer-checked:border-ritm-on-primary-container peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ritm-primary" aria-hidden="true"><span class="size-7 rounded-full border border-solid border-ritm-control-outline bg-[#d49a51]"></span></span>
             <span class="sr-only">Оранжевый</span>
           </label>
         </div>
       </fieldset>
       <p class="m-0 rounded-xl bg-ritm-error-container text-sm leading-snug text-ritm-error not-empty:mt-4 not-empty:px-3 not-empty:py-2" id="form-error" role="alert"></p>
       <div class="mt-5 flex flex-wrap justify-end gap-2 sm:mt-6">
-        <button type="button" class="min-h-11 max-w-full rounded-full border-0 bg-transparent px-3 py-2 text-ritm-on-primary-container hover:bg-ritm-primary-container sm:px-4" id="cancel-add"><span class="text-sm font-semibold">Отмена</span></button>
-        <button type="submit" class="min-h-11 max-w-full rounded-full border-0 bg-ritm-primary px-3 py-2 text-ritm-on-primary hover:bg-ritm-on-primary-container active:bg-ritm-on-primary-container sm:px-4"><span class="text-sm font-semibold">Добавить привычку</span></button>
+        <button type="button" class="ritm-focus min-h-11 max-w-full rounded-full border-0 bg-transparent px-3 py-2 text-ritm-on-primary-container hover:bg-ritm-primary-container sm:px-4" id="cancel-add"><span class="text-sm font-semibold">Отмена</span></button>
+        <button type="submit" class="ritm-focus min-h-11 max-w-full rounded-full border-0 bg-ritm-primary px-3 py-2 text-ritm-on-primary hover:bg-ritm-on-primary-container active:bg-ritm-on-primary-container sm:px-4"><span class="text-sm font-semibold">Добавить привычку</span></button>
       </div>
     </form>
   </dialog>
@@ -1381,8 +1397,8 @@
     <p class="mt-3 mb-0 text-base font-medium wrap-anywhere" id="delete-description"></p>
     <p class="mt-2 mb-0 text-sm leading-relaxed text-ritm-on-surface-variant" id="delete-note">Привычка и все её отметки будут удалены.</p>
     <div class="mt-5 flex flex-wrap justify-end gap-2 sm:mt-6">
-      <button type="button" class="min-h-11 max-w-full rounded-full border-0 bg-transparent px-3 py-2 text-ritm-on-primary-container hover:bg-ritm-primary-container sm:px-4" id="cancel-delete"><span class="text-sm font-semibold">Отмена</span></button>
-      <button type="button" class="min-h-11 max-w-full rounded-full border-0 bg-ritm-error px-3 py-2 text-ritm-on-error hover:brightness-90 active:brightness-90 sm:px-4" id="confirm-delete"><span class="text-sm font-semibold">Удалить</span></button>
+      <button type="button" class="ritm-focus min-h-11 max-w-full rounded-full border-0 bg-transparent px-3 py-2 text-ritm-on-primary-container hover:bg-ritm-primary-container sm:px-4" id="cancel-delete"><span class="text-sm font-semibold">Отмена</span></button>
+      <button type="button" class="ritm-focus min-h-11 max-w-full rounded-full border-0 bg-ritm-error px-3 py-2 text-ritm-on-error hover:brightness-90 active:brightness-90 sm:px-4" id="confirm-delete"><span class="text-sm font-semibold">Удалить</span></button>
     </div>
   </dialog>
   <div class="sr-only" id="announcement" role="status" aria-live="polite"></div>
