@@ -14,14 +14,36 @@
       return date;
     });
   }
+  // Приводит название к единому виду для сохранения и сравнения.
   function normalizeName(value) { return value.normalize('NFC').trim().replace(/\s+/gu, ' '); }
+  // Ищет совпадение названия с учётом нормализации и без учёта регистра.
+  function hasHabitName(habits, name) {
+    const normalizedName = normalizeName(name).toLocaleLowerCase('ru');
+    return habits.some(habit => normalizeName(habit.name).toLocaleLowerCase('ru') === normalizedName);
+  }
+  // Возвращает сообщение о первом нарушенном правиле названия.
+  function getHabitNameError(habits, name) {
+    const trimmedName = name.trim();
+    const htmlTag = /<\/?[a-z][^\s/<>"']*(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/i;
+    if (trimmedName === '') {
+      return 'Введите название привычки.';
+    } else if (Array.from(trimmedName).length > 60) {
+      return 'Введите название от 1 до 60 символов.';
+    } else if (htmlTag.test(trimmedName)) {
+      return 'Уберите HTML-теги из названия привычки.';
+    } else if (/^[\p{Decimal_Number}\p{Punctuation}\p{White_Space}\s]+$/u.test(trimmedName)) {
+      return 'Добавьте в название букву, эмодзи или другой символ кроме цифр и знаков пунктуации.';
+    } else if (hasHabitName(habits, trimmedName)) {
+      return 'Такая привычка уже есть. Выберите другое название.';
+    }
+    return '';
+  }
+  // Возвращает список с новой привычкой после проверки названия и цвета.
   function addHabit(habits, name, color, id) {
-    name = name.trim();
-    if (!name || Array.from(name).length > 60) throw new Error('Введите название от 1 до 60 символов.');
-    name = normalizeName(name);
-    if (habits.some(h => normalizeName(h.name).toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'))) throw new Error('Такая привычка уже есть. Выберите другое название.');
+    const nameError = getHabitNameError(habits, name);
+    if (nameError) throw new Error(nameError);
     if (!COLORS.includes(color)) throw new Error('Выберите цвет привычки.');
-    return [...habits, {id, name, color, days: []}];
+    return [...habits, {id, name: normalizeName(name), color, days: []}];
   }
   function validDate(key) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
@@ -32,7 +54,7 @@
     if (!Array.isArray(value)) throw new Error('Неверный формат сохранённых данных.');
     const ids = new Set(), names = new Set();
     for (const h of value) {
-      // NFC can expand a valid input. The length limit applies before normalization in addHabit.
+      // NFC может удлинить название, поэтому исходную длину проверяем только при добавлении.
       if (!h || typeof h.id !== 'string' || !h.id || ids.has(h.id) || typeof h.name !== 'string' || !h.name.trim() || !COLORS.includes(h.color) || !Array.isArray(h.days) || !h.days.every(d => typeof d === 'string' && validDate(d)) || new Set(h.days).size !== h.days.length) throw new Error('Сохранённые данные повреждены.');
       const name = normalizeName(h.name).toLocaleLowerCase('ru');
       if (names.has(name)) throw new Error('В сохранённых данных есть повторяющиеся привычки.');
@@ -69,5 +91,5 @@
     return {completed, total, percent:total ? Math.round(completed / total * 100) : 0, dayCount:days.length, byHabit, byDay};
   }
   function deleteHabit(habits, id) { return habits.filter(h => h.id !== id); }
-  root.HabitModel = {COLORS, dateKey, weekDates, addHabit, validateData, toggleDay, progress, weeklyProgress, deleteHabit};
+  root.HabitModel = {COLORS, dateKey, weekDates, addHabit, getHabitNameError, validateData, toggleDay, progress, weeklyProgress, deleteHabit};
 })(globalThis);

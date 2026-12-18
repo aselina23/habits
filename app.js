@@ -193,18 +193,35 @@
     closeAdd();
   });
   for (const id of ['close-add','cancel-add']) $(id).addEventListener('click',closeAdd);
-  $('add-form').addEventListener('submit',async event => {
+  // Показывает ошибку ввода и возвращает фокус в поле названия.
+  function showHabitNameError(message) {
+    $('form-error').textContent = message;
+    $('habit-name').setAttribute('aria-invalid','true');
+    $('habit-name').focus();
+  }
+  // Проверяет название перед сохранением новой привычки.
+  async function submitHabit(event) {
     event.preventDefault();
     const {value: name} = $('habit-name');
-    const color = new FormData($('add-form')).get('color');
-    try {
-      if (await save(current => M.addHabit(current,name,color,crypto.randomUUID()))) {
-        closeAdd();
-        $('announcement').textContent = 'Привычка добавлена.';
+    const nameError = M.getHabitNameError(habits, name);
+    if (nameError) {
+      showHabitNameError(nameError);
+    } else {
+      const color = new FormData(event.currentTarget).get('color');
+      try {
+        // Добавление повторно проверяет название по списку, прочитанному под блокировкой.
+        if (await save(current => M.addHabit(current,name,color,crypto.randomUUID()))) {
+          closeAdd();
+          $('announcement').textContent = 'Привычка добавлена.';
+        } else {
+          $('form-error').textContent = 'Не удалось сохранить привычку. Проверьте хранилище браузера.';
+        }
+      } catch (error) {
+        showHabitNameError(error.message);
       }
-      else $('form-error').textContent = 'Не удалось сохранить привычку. Проверьте хранилище браузера.';
-    } catch (error) { $('form-error').textContent = error.message; $('habit-name').setAttribute('aria-invalid','true'); $('habit-name').focus(); }
-  });
+    }
+  }
+  $('add-form').addEventListener('submit',submitHabit);
   $('previous-week').addEventListener('click',() => { weekOffset--; render(); });
   $('next-week').addEventListener('click',() => {
     const moveFocus = document.activeElement === $('next-week');
