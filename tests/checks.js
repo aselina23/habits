@@ -19,6 +19,7 @@
   const lengthError = 'Введите название от 1 до 60 символов.';
   const duplicateError = 'Такая привычка уже есть. Выберите другое название.';
   const htmlError = 'Уберите HTML-теги из названия привычки.';
+  const linkError = 'Не добавляйте ссылки в название привычки.';
   const compositionError = 'Добавьте в название букву, эмодзи или другой символ кроме цифр и знаков пунктуации.';
   const colorError = 'Выберите цвет привычки.';
   const one = M.addHabit([],'  Читать   20 минут  ','blue','one');
@@ -56,6 +57,25 @@
       rejects(() => M.addHabit([], name, 'blue', 'x'), htmlError);
     }
   });
+  const namesWithLinks = [
+    'http://example.com', 'https://example.com', 'www.example.com',
+    'Читать http://example.com утром', 'Читать (HTTPS://example.com/a?x=1)',
+    'Читать WWW.example.com утром'
+  ];
+  for (const name of namesWithLinks) {
+    check(`Название со ссылкой «${name}» отклонено`, () => {
+      equal(M.getHabitNameError([], name), linkError);
+      rejects(() => M.addHabit([], name, 'blue', 'x'), linkError);
+    });
+  }
+  check('Для слишком длинного названия со ссылкой показывается ошибка длины', () =>
+    rejects(() => M.addHabit([], `${'а'.repeat(60)} https://example.com`, 'blue', 'x'), lengthError));
+  check('Для ссылки внутри HTML-тега показывается ошибка HTML', () =>
+    rejects(() => M.addHabit([], '<b>https://example.com</b>', 'blue', 'x'), htmlError));
+  for (const name of ['Обсудить www', 'Изучать example.com', 'Изучать my-www.example.com']) {
+    check(`Название без ссылки «${name}» сохраняется`, () =>
+      equal(M.addHabit([], name, 'blue', 'x')[0].name, name));
+  }
   for (const name of ['123456', '!!!???', '123 !?', '１２３']) {
     check(`Название «${name}» отклонено`, () =>
       rejects(() => M.addHabit([], name, 'blue', 'x'), compositionError));
@@ -137,6 +157,12 @@
       {id: 'digits', name: '123456', color: 'blue', days: ['2026-11-24']},
       {id: 'punctuation', name: '!!!???', color: 'green', days: ['2026-11-25']},
       {id: 'html', name: '<b>Читать</b>', color: 'orange', days: ['2026-11-26']}
+    ];
+    equal(M.validateData(JSON.parse(JSON.stringify(legacyHabits))), legacyHabits);
+  });
+  check('Ранее сохранённое название со ссылкой загружается с цветом и отметкой', () => {
+    const legacyHabits = [
+      {id: 'link', name: 'Читать https://example.com', color: 'green', days: ['2026-11-24']}
     ];
     equal(M.validateData(JSON.parse(JSON.stringify(legacyHabits))), legacyHabits);
   });

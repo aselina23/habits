@@ -21,6 +21,12 @@
     const normalizedName = normalizeName(name).toLocaleLowerCase('ru');
     return habits.some(habit => normalizeName(habit.name).toLocaleLowerCase('ru') === normalizedName);
   }
+  // Ищет начало веб-адреса отдельно от соседнего слова или домена.
+  function containsWebLink(name) {
+    const httpLink = /(?<![\p{L}\p{M}\p{N}_])https?:\/\/(?:[\p{L}\p{N}]|\[[\da-f:.]+\])/iu;
+    const wwwLink = /(?<![\p{L}\p{M}\p{N}_./-])www\.[\p{L}\p{N}]/iu;
+    return httpLink.test(name) || wwwLink.test(name);
+  }
   // Возвращает сообщение о первом нарушенном правиле названия.
   function getHabitNameError(habits, name) {
     const trimmedName = name.trim();
@@ -31,6 +37,8 @@
       return 'Введите название от 1 до 60 символов.';
     } else if (htmlTag.test(trimmedName)) {
       return 'Уберите HTML-теги из названия привычки.';
+    } else if (containsWebLink(trimmedName)) {
+      return 'Не добавляйте ссылки в название привычки.';
     } else if (/^[\p{Decimal_Number}\p{Punctuation}\p{White_Space}\s]+$/u.test(trimmedName)) {
       return 'Добавьте в название букву, эмодзи или другой символ кроме цифр и знаков пунктуации.';
     } else if (hasHabitName(habits, trimmedName)) {
