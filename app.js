@@ -204,6 +204,22 @@
       $(fieldId).removeAttribute('aria-invalid');
     }
   }
+  // Перепроверяет название, если у поля уже показана ошибка.
+  function recheckHabitName(event) {
+    const input = event.currentTarget;
+    if (input.hasAttribute('aria-invalid')) {
+      const message = M.getHabitNameError(habits, input.value);
+      setHabitFieldError('habit-name', 'habit-name-error', message);
+    }
+  }
+  // Перепроверяет цвет, если у группы уже показана ошибка.
+  function recheckHabitColor(event) {
+    const group = event.currentTarget;
+    if (group.hasAttribute('aria-invalid')) {
+      const color = new FormData(group.form).get('color');
+      setHabitFieldError('habit-color', 'habit-color-error', M.getHabitColorError(color));
+    }
+  }
   // Ставит фокус на выбранный или первый доступный переключатель цвета.
   function focusHabitColor() {
     const group = $('habit-color');
@@ -240,6 +256,8 @@
     }
   }
   $('add-form').addEventListener('submit',submitHabit);
+  $('habit-name').addEventListener('input',recheckHabitName);
+  $('habit-color').addEventListener('change',recheckHabitColor);
   $('previous-week').addEventListener('click',() => { weekOffset--; render(); });
   $('next-week').addEventListener('click',() => {
     const moveFocus = document.activeElement === $('next-week');
