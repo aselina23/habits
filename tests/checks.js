@@ -5,21 +5,75 @@
     try { fn(); results.push(`✓ ${name}`); } catch (error) { failures++; results.push(`✗ ${name}: ${error.message}`); }
   }
   function equal(actual, expected) { if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`${JSON.stringify(actual)} ≠ ${JSON.stringify(expected)}`); }
-  function rejects(fn) { let rejected = false; try { fn(); } catch (_) { rejected = true; } if (!rejected) throw new Error('Ожидался отказ'); }
+  // Проверяет отказ и при необходимости точный текст ошибки.
+  function rejects(fn, expectedMessage) {
+    try {
+      fn();
+    } catch (error) {
+      if (expectedMessage !== undefined) equal(error.message, expectedMessage);
+      return;
+    }
+    throw new Error('Ожидался отказ');
+  }
+  const emptyError = 'Введите название привычки.';
+  const lengthError = 'Введите название от 1 до 60 символов.';
+  const duplicateError = 'Такая привычка уже есть. Выберите другое название.';
+  const htmlError = 'Уберите HTML-теги из названия привычки.';
+  const compositionError = 'Добавьте в название букву, эмодзи или другой символ кроме цифр и знаков пунктуации.';
+  const colorError = 'Выберите цвет привычки.';
   const one = M.addHabit([],'  Читать   20 минут  ','blue','one');
   const two = M.addHabit(one,'Гулять','green','two');
   check('Название нормализуется, цвет сохраняется',() => { equal(one[0].name,'Читать 20 минут'); equal(one[0].color,'blue'); });
-  check('Пустое название отклонено',() => rejects(() => M.addHabit([],'  ','blue','x')));
-  check('Название длиннее 60 символов отклонено',() => rejects(() => M.addHabit([],'я'.repeat(61),'blue','x')));
+  check('Пустое название отклонено', () => {
+    rejects(() => M.addHabit([], '', 'blue', 'x'), emptyError);
+    rejects(() => M.addHabit([], '   ', 'blue', 'x'), emptyError);
+  });
+  check('Название длиннее 60 символов отклонено', () => {
+    rejects(() => M.addHabit([], 'я'.repeat(61), 'blue', 'x'), lengthError);
+    rejects(() => M.addHabit([], 'а'.repeat(300), 'blue', 'x'), lengthError);
+  });
   check('60 эмодзи с пробелами по краям сохраняются целиком',() => {
     const name = '😀'.repeat(60);
     equal(M.addHabit([],`  ${name}  `,'blue','x')[0].name,name);
   });
-  check('61 эмодзи отклоняется',() => rejects(() => M.addHabit([],'😀'.repeat(61),'blue','x')));
-  check('Внутренние пробелы учитываются до нормализации',() => rejects(() => M.addHabit([],`а${' '.repeat(59)}б`,'blue','x')));
-  check('Комбинируемый знак учитывается до нормализации Unicode',() => rejects(() => M.addHabit([],`${'а'.repeat(59)}е\u0308`,'blue','x')));
-  check('Дубликат с другим регистром и пробелами отклонён',() => rejects(() => M.addHabit(one,' ЧИТАТЬ  20 минут ','green','x')));
-  check('HTML остаётся текстом',() => equal(M.addHabit([],'<b>Читать</b>','blue','x')[0].name,'<b>Читать</b>'));
+  check('61 эмодзи отклоняется', () =>
+    rejects(() => M.addHabit([], '😀'.repeat(61), 'blue', 'x'), lengthError));
+  check('Внутренние пробелы учитываются до нормализации', () =>
+    rejects(() => M.addHabit([], `а${' '.repeat(59)}б`, 'blue', 'x'), lengthError));
+  check('Комбинируемый знак учитывается до нормализации Unicode', () =>
+    rejects(() => M.addHabit([], `${'а'.repeat(59)}е\u0308`, 'blue', 'x'), lengthError));
+  check('Дубликат с другим регистром и пробелами отклонён', () => {
+    rejects(() => M.addHabit(one, ' ЧИТАТЬ  20 минут ', 'green', 'x'), duplicateError);
+    rejects(() => M.addHabit(two, 'гулять', 'green', 'x'), duplicateError);
+    rejects(() => M.addHabit(two, 'ГУЛЯТЬ', 'green', 'x'), duplicateError);
+  });
+  check('Названия с HTML-тегами отклоняются', () => {
+    const taggedNames = [
+      '<b>Читать</b>', '<script>alert(1)</script>', 'Читать <br />',
+      'Читать </b>', 'Читать <span title="5 > 3">'
+    ];
+    for (const name of taggedNames) {
+      rejects(() => M.addHabit([], name, 'blue', 'x'), htmlError);
+    }
+  });
+  for (const name of ['123456', '!!!???', '123 !?', '１２３']) {
+    check(`Название «${name}» отклонено`, () =>
+      rejects(() => M.addHabit([], name, 'blue', 'x'), compositionError));
+  }
+  for (const name of ['Run 5 km', 'Йога 🧘', 'Читать < 20 минут']) {
+    check(`Название «${name}» сохраняется`, () =>
+      equal(M.addHabit([], name, 'blue', 'x')[0].name, name));
+  }
+  check('Недопустимый цвет отклонён', () =>
+    rejects(() => M.addHabit([], 'Гулять', 'pink', 'x'), colorError));
+  check('Отсутствующий цвет отклонён', () => {
+    rejects(() => M.addHabit([], 'Гулять', null, 'x'), colorError);
+    rejects(() => M.addHabit([], 'Гулять', undefined, 'x'), colorError);
+  });
+  for (const color of ['violet', 'blue', 'green', 'orange']) {
+    check(`Допустимый цвет ${color} сохраняется`, () =>
+      equal(M.addHabit([], 'Гулять', color, 'x')[0].color, color));
+  }
   check('Пустой прогресс — 0%',() => equal(M.progress([],'2026-11-27').percent,0));
   const marked = M.toggleDay(two,'one','2026-11-27','2026-11-27');
   check('Одна отметка из двух — 50%',() => equal(M.progress(marked,'2026-11-27'),{completed:1,total:2,percent:50}));
@@ -78,6 +132,14 @@
   check('Удаление сохраняет другую привычку и её отметки',() => equal(M.deleteHabit(marked,'two'),[marked[0]]));
   check('После удаления последней привычки — пустой список',() => equal(M.deleteHabit(one,'one'),[]));
   check('Данные переживают сериализацию',() => equal(M.validateData(JSON.parse(JSON.stringify(marked))),marked));
+  check('Ранее сохранённые названия загружаются с цветами и отметками', () => {
+    const legacyHabits = [
+      {id: 'digits', name: '123456', color: 'blue', days: ['2026-11-24']},
+      {id: 'punctuation', name: '!!!???', color: 'green', days: ['2026-11-25']},
+      {id: 'html', name: '<b>Читать</b>', color: 'orange', days: ['2026-11-26']}
+    ];
+    equal(M.validateData(JSON.parse(JSON.stringify(legacyHabits))), legacyHabits);
+  });
   check('Unicode-название, которое удлиняется после нормализации, загружается вместе с остальным списком',() => {
     const name = `А${'\u0344'.repeat(59)}`;
     equal(Array.from(name).length,60);
