@@ -1232,8 +1232,8 @@
     document.head.append(tailwindSource);
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" async></script>
-  <script src="model.js?v=habit-name-validation" defer></script>
-  <script src="app.js?v=habit-name-validation" defer></script>
+  <script src="model.js?v=habit-form-field-errors" defer></script>
+  <script src="app.js?v=habit-form-field-errors" defer></script>
 </head>
 <body>
   <aside class="flex h-[70px] items-center justify-between gap-2 border-0 border-b border-solid border-ritm-outline bg-ritm-surface px-4 min-[801px]:fixed min-[801px]:inset-y-0 min-[801px]:left-0 min-[801px]:h-auto min-[801px]:w-[202px] min-[801px]:flex-col min-[801px]:items-stretch min-[801px]:justify-start min-[801px]:overflow-y-auto min-[801px]:border-r min-[801px]:border-b-0 min-[801px]:px-3 min-[801px]:py-8 min-[1101px]:w-[242px] min-[1101px]:px-5">
@@ -1359,8 +1359,9 @@
       </div>
       <p class="mt-1 mb-5 text-sm leading-relaxed text-ritm-on-surface-variant" id="add-description">Начни с чего-то небольшого и посильного.</p>
       <label class="block text-sm font-medium" for="habit-name">Название привычки</label>
-      <input type="text" class="mt-2 block min-h-14 w-full rounded-xl border border-solid border-ritm-on-surface-variant bg-ritm-surface px-4 py-3 text-ritm-on-surface placeholder:text-ritm-on-surface-variant focus:border-ritm-primary focus:outline-2 focus:-outline-offset-2 focus:outline-ritm-primary aria-invalid:border-ritm-error aria-invalid:focus:outline-ritm-error" id="habit-name" name="name" placeholder="Например, читать 20 минут" autocomplete="off" aria-describedby="form-error" required>
-      <fieldset class="mx-0 mt-5 min-w-0 border-0 p-0">
+      <input type="text" class="mt-2 block min-h-14 w-full rounded-xl border border-solid border-ritm-on-surface-variant bg-ritm-surface px-4 py-3 text-ritm-on-surface placeholder:text-ritm-on-surface-variant focus:border-ritm-primary focus:outline-2 focus:-outline-offset-2 focus:outline-ritm-primary aria-invalid:border-ritm-error aria-invalid:focus:outline-ritm-error" id="habit-name" name="name" placeholder="Например, читать 20 минут" autocomplete="off" aria-describedby="habit-name-error" required>
+      <p class="m-0 rounded-xl bg-ritm-error-container text-sm leading-snug text-ritm-error not-empty:mt-4 not-empty:px-3 not-empty:py-2" id="habit-name-error" role="alert"></p>
+      <fieldset class="mx-0 mt-5 min-w-0 border-0 p-0" id="habit-color" aria-describedby="habit-color-error">
         <legend class="mb-2 p-0 text-sm font-medium">Цвет привычки</legend>
         <div class="flex flex-wrap gap-2 sm:gap-3">
           <label class="relative inline-grid size-11 cursor-pointer">
@@ -1385,6 +1386,7 @@
           </label>
         </div>
       </fieldset>
+      <p class="m-0 rounded-xl bg-ritm-error-container text-sm leading-snug text-ritm-error not-empty:mt-4 not-empty:px-3 not-empty:py-2" id="habit-color-error" role="alert"></p>
       <p class="m-0 rounded-xl bg-ritm-error-container text-sm leading-snug text-ritm-error not-empty:mt-4 not-empty:px-3 not-empty:py-2" id="form-error" role="alert"></p>
       <div class="mt-5 flex flex-wrap justify-end gap-2 sm:mt-6">
         <button type="button" class="ritm-focus min-h-11 max-w-full rounded-full border-0 bg-transparent px-3 py-2 text-ritm-on-primary-container hover:bg-ritm-primary-container sm:px-4" id="cancel-add"><span class="text-sm font-semibold">Отмена</span></button>

@@ -173,11 +173,13 @@
     if (nextFocus) nextFocus.focus({preventScroll:true});
     else if (focusedRow) $('week-table-scroll').focus();
   }
+  // Открывает форму со значениями по умолчанию.
   function openAdd(event) {
     addTrigger = event.currentTarget;
     $('add-form').reset();
     $('form-error').textContent = '';
-    $('habit-name').removeAttribute('aria-invalid');
+    setHabitFieldError('habit-name', 'habit-name-error', '');
+    setHabitFieldError('habit-color', 'habit-color-error', '');
     $('add-dialog').showModal();
     $('habit-name').focus();
   }
@@ -193,21 +195,36 @@
     closeAdd();
   });
   for (const id of ['close-add','cancel-add']) $(id).addEventListener('click',closeAdd);
-  // Показывает ошибку ввода и возвращает фокус в поле названия.
-  function showHabitNameError(message) {
-    $('form-error').textContent = message;
-    $('habit-name').setAttribute('aria-invalid','true');
-    $('habit-name').focus();
+  // Обновляет сообщение и состояние ошибки у поля.
+  function setHabitFieldError(fieldId, errorId, message) {
+    $(errorId).textContent = message;
+    if (message) {
+      $(fieldId).setAttribute('aria-invalid', 'true');
+    } else {
+      $(fieldId).removeAttribute('aria-invalid');
+    }
   }
-  // Проверяет название перед сохранением новой привычки.
+  // Ставит фокус на выбранный или первый доступный переключатель цвета.
+  function focusHabitColor() {
+    const group = $('habit-color');
+    const selected = group.querySelector('input[name="color"]:checked:enabled');
+    const firstAvailable = group.querySelector('input[type="radio"]:enabled');
+    (selected ?? firstAvailable)?.focus();
+  }
+  // Проверяет оба поля перед сохранением новой привычки.
   async function submitHabit(event) {
     event.preventDefault();
     const {value: name} = $('habit-name');
+    const color = new FormData(event.currentTarget).get('color');
     const nameError = M.getHabitNameError(habits, name);
+    const colorError = M.getHabitColorError(color);
+    setHabitFieldError('habit-name', 'habit-name-error', nameError);
+    setHabitFieldError('habit-color', 'habit-color-error', colorError);
     if (nameError) {
-      showHabitNameError(nameError);
+      $('habit-name').focus();
+    } else if (colorError) {
+      focusHabitColor();
     } else {
-      const color = new FormData(event.currentTarget).get('color');
       try {
         // Добавление повторно проверяет название по списку, прочитанному под блокировкой.
         if (await save(current => M.addHabit(current,name,color,crypto.randomUUID()))) {
@@ -217,7 +234,8 @@
           $('form-error').textContent = 'Не удалось сохранить привычку. Проверьте хранилище браузера.';
         }
       } catch (error) {
-        showHabitNameError(error.message);
+        setHabitFieldError('habit-name', 'habit-name-error', error.message);
+        $('habit-name').focus();
       }
     }
   }

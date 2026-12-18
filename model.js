@@ -38,11 +38,16 @@
     }
     return '';
   }
+  // Возвращает ошибку, если цвет отсутствует или не входит в палитру.
+  function getHabitColorError(color) {
+    return COLORS.includes(color) ? '' : 'Выберите цвет привычки.';
+  }
   // Возвращает список с новой привычкой после проверки названия и цвета.
   function addHabit(habits, name, color, id) {
     const nameError = getHabitNameError(habits, name);
     if (nameError) throw new Error(nameError);
-    if (!COLORS.includes(color)) throw new Error('Выберите цвет привычки.');
+    const colorError = getHabitColorError(color);
+    if (colorError) throw new Error(colorError);
     return [...habits, {id, name: normalizeName(name), color, days: []}];
   }
   function validDate(key) {
@@ -91,5 +96,5 @@
     return {completed, total, percent:total ? Math.round(completed / total * 100) : 0, dayCount:days.length, byHabit, byDay};
   }
   function deleteHabit(habits, id) { return habits.filter(h => h.id !== id); }
-  root.HabitModel = {COLORS, dateKey, weekDates, addHabit, getHabitNameError, validateData, toggleDay, progress, weeklyProgress, deleteHabit};
+  root.HabitModel = {COLORS, dateKey, weekDates, addHabit, getHabitNameError, getHabitColorError, validateData, toggleDay, progress, weeklyProgress, deleteHabit};
 })(globalThis);
