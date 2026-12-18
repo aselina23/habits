@@ -177,7 +177,7 @@
   function openAdd(event) {
     addTrigger = event.currentTarget;
     $('add-form').reset();
-    $('form-error').textContent = '';
+    $('form-storage-error').textContent = '';
     setHabitFieldError('habit-name', 'habit-name-error', '');
     setHabitFieldError('habit-color', 'habit-color-error', '');
     $('add-dialog').showModal();
@@ -230,6 +230,8 @@
   // Проверяет оба поля перед сохранением новой привычки.
   async function submitHabit(event) {
     event.preventDefault();
+    const storageError = $('form-storage-error');
+    storageError.textContent = '';
     const {value: name} = $('habit-name');
     const color = new FormData(event.currentTarget).get('color');
     const nameError = M.getHabitNameError(habits, name);
@@ -247,7 +249,7 @@
           closeAdd();
           $('announcement').textContent = 'Привычка добавлена.';
         } else {
-          $('form-error').textContent = 'Не удалось сохранить привычку. Проверьте хранилище браузера.';
+          storageError.textContent = 'Не удалось сохранить привычку. Проверьте хранилище браузера.';
         }
       } catch (error) {
         setHabitFieldError('habit-name', 'habit-name-error', error.message);
