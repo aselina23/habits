@@ -16,10 +16,21 @@
   }
   // Приводит название к единому виду для сохранения и сравнения.
   function normalizeName(value) { return value.normalize('NFC').trim().replace(/\s+/gu, ' '); }
+  // Сопоставляет регистры одной кодовой точки без контекста соседних букв.
+  function foldNameCharacter(character) {
+    if (character === '\u0131') return character; // Безточечная ı отличается от i.
+    const uppercase = character.toLowerCase().toUpperCase();
+    return /\p{Script=Cherokee}/u.test(character) ? uppercase : uppercase.toLowerCase();
+  }
+  // Готовит название к регистронезависимому сравнению с учётом Unicode и пробелов.
+  function foldHabitName(name) {
+    const characters = Array.from(normalizeName(name).normalize('NFD'));
+    return characters.map(foldNameCharacter).join('').normalize('NFC');
+  }
   // Ищет совпадение названия с учётом нормализации и без учёта регистра.
   function hasHabitName(habits, name) {
-    const normalizedName = normalizeName(name).toLocaleLowerCase('ru');
-    return habits.some(habit => normalizeName(habit.name).toLocaleLowerCase('ru') === normalizedName);
+    const foldedName = foldHabitName(name);
+    return habits.some(habit => foldHabitName(habit.name) === foldedName);
   }
   // Ищет начало веб-адреса отдельно от соседнего слова или домена.
   function containsWebLink(name) {
@@ -88,6 +99,7 @@
     for (const h of value) {
       // NFC может удлинить название, поэтому исходную длину проверяем только при добавлении.
       if (!h || typeof h.id !== 'string' || !h.id || ids.has(h.id) || typeof h.name !== 'string' || !h.name.trim() || !COLORS.includes(h.color) || !Array.isArray(h.days) || !h.days.every(d => typeof d === 'string' && validDate(d)) || new Set(h.days).size !== h.days.length) throw new Error('Сохранённые данные повреждены.');
+      // Сохранённые записи проверяем по старому правилу, чтобы допустимые раньше названия продолжали загружаться.
       const name = normalizeName(h.name).toLocaleLowerCase('ru');
       if (names.has(name)) throw new Error('В сохранённых данных есть повторяющиеся привычки.');
       ids.add(h.id); names.add(name);

@@ -48,6 +48,36 @@
     rejects(() => M.addHabit(two, 'гулять', 'green', 'x'), duplicateError);
     rejects(() => M.addHabit(two, 'ГУЛЯТЬ', 'green', 'x'), duplicateError);
   });
+  for (const [first, second] of [['ΟΣ', 'οσ'], ['ΟΣ', 'ος'], ['οσ', 'ος']]) {
+    check(`Формы сигмы «${first}» и «${second}» совпадают в обоих порядках`, () => {
+      for (const [savedName, newName] of [[first, second], [second, first]]) {
+        const habits = M.addHabit([], savedName, 'blue', 'first');
+        equal(M.getHabitNameError(habits, newName), duplicateError);
+        rejects(() => M.addHabit(habits, newName, 'green', 'second'), duplicateError);
+        equal(habits.map(habit => habit.name), [savedName]);
+      }
+    });
+  }
+  check('Положение сигмы в слове не влияет на поиск дубликатов', () => {
+    const habits = M.addHabit([], 'ΟΣΑ', 'blue', 'first');
+    rejects(() => M.addHabit(habits, 'οςα', 'green', 'second'), duplicateError);
+  });
+  check('Сопоставление Unicode учитывает NFC и нормализацию пробелов', () => {
+    const habits = M.addHabit([], '  Йога   ΟΣ  ', 'blue', 'first');
+    rejects(() => M.addHabit(habits, 'и\u0306ОГА \u00A0οσ', 'green', 'second'), duplicateError);
+    equal(habits[0].name, 'Йога ΟΣ');
+  });
+  check('Сопоставление Unicode учитывает несколько букв и регистр вне основной плоскости', () => {
+    const habits = M.addHabit(M.addHabit([], 'Straße', 'blue', 'first'), '𐐀', 'green', 'second');
+    rejects(() => M.addHabit(habits, 'STRASSE', 'orange', 'third'), duplicateError);
+    rejects(() => M.addHabit(habits, '𐐨', 'orange', 'third'), duplicateError);
+  });
+  check('Разные буквы и диакритические знаки сохраняют различия', () => {
+    const habits = M.addHabit([], 'Αθήνα', 'blue', 'first');
+    const otherNames = ['Αθηνα', 'Αθήμα', 'i', 'ı', 'İ'];
+    const saved = otherNames.reduce((list, name, index) => M.addHabit(list, name, 'green', String(index)), habits);
+    equal(saved.slice(1).map(habit => habit.name), otherNames);
+  });
   check('Названия с HTML-тегами отклоняются', () => {
     const taggedNames = [
       '<b>Читать</b>', '<script>alert(1)</script>', 'Читать <br />',
@@ -195,6 +225,26 @@
       {id: 'encoded-link', name: 'Читать https://%65xample.com', color: 'orange', days: ['2026-11-25']}
     ];
     equal(M.validateData(JSON.parse(JSON.stringify(legacyHabits))), legacyHabits);
+  });
+  const legacySigmaHabits = [
+    {id: 'sigma-upper', name: 'ΟΣ', color: 'blue', days: ['2026-11-24']},
+    {id: 'sigma-lower', name: 'οσ', color: 'green', days: ['2026-11-25']}
+  ];
+  check('Старые совпадающие по новому правилу названия загружаются без изменений', () =>
+    equal(M.validateData(JSON.parse(JSON.stringify(legacySigmaHabits))), legacySigmaHabits));
+  check('При старых совпадающих записях дубликат отклонён, а уникальная привычка сохраняется', () => {
+    const habits = M.validateData(JSON.parse(JSON.stringify(legacySigmaHabits)));
+    rejects(() => M.addHabit(habits, 'ος', 'orange', 'third'), duplicateError);
+    const updated = M.addHabit(habits, 'Читать', 'orange', 'third');
+    equal(M.validateData(JSON.parse(JSON.stringify(updated))), [
+      ...legacySigmaHabits, {id: 'third', name: 'Читать', color: 'orange', days: []}
+    ]);
+  });
+  check('Отметки и удаление старых совпадающих привычек работают по их идентификаторам', () => {
+    const updated = M.toggleDay(legacySigmaHabits, 'sigma-upper', '2026-11-24', '2026-11-25');
+    equal(updated[0], {...legacySigmaHabits[0], days: []});
+    equal(updated[1], legacySigmaHabits[1]);
+    equal(M.deleteHabit(updated, 'sigma-upper'), [legacySigmaHabits[1]]);
   });
   check('Unicode-название, которое удлиняется после нормализации, загружается вместе с остальным списком',() => {
     const name = `А${'\u0344'.repeat(59)}`;
