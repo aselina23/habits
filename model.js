@@ -25,7 +25,26 @@
   function containsWebLink(name) {
     const httpLink = /(?<![\p{L}\p{M}\p{N}_])https?:\/\/(?:[\p{L}\p{N}]|\[[\da-f:.]+\])/iu;
     const wwwLink = /(?<![\p{L}\p{M}\p{N}_./-])www\.[\p{L}\p{N}]/iu;
-    return httpLink.test(name) || wwwLink.test(name);
+    if (httpLink.test(name) || wwwLink.test(name)) return true;
+
+    const linkPrefix = /((?<![\p{L}\p{M}\p{N}_])https?:\/\/|(?<![\p{L}\p{M}\p{N}_./-])www\.)(?=([^\s/\\:?#<>"()[\]{}]+))/giu;
+    for (const [, prefix, host] of name.matchAll(linkPrefix)) {
+      if (isEncodedWebHost(prefix, host)) return true;
+    }
+    return false;
+  }
+  // Проверяет процентное кодирование и допустимость декодированного имени хоста.
+  function isEncodedWebHost(prefix, host) {
+    if (!/%[\da-f]{2}/i.test(host)) return false;
+    let decodedHost;
+    try {
+      decodedHost = decodeURIComponent(host);
+    } catch {
+      return false;
+    }
+    if (/[\u0000-\u0020\u007f#%/:<>?@[\]\\^|]/u.test(decodedHost)) return false;
+    const domain = prefix.toLowerCase() === 'www.' ? prefix + decodedHost : decodedHost;
+    return URL.canParse(`https://${domain}`);
   }
   // Возвращает сообщение о первом нарушенном правиле названия.
   function getHabitNameError(habits, name) {

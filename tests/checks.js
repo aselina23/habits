@@ -72,6 +72,30 @@
     rejects(() => M.addHabit([], `${'а'.repeat(60)} https://example.com`, 'blue', 'x'), lengthError));
   check('Для ссылки внутри HTML-тега показывается ошибка HTML', () =>
     rejects(() => M.addHabit([], '<b>https://example.com</b>', 'blue', 'x'), htmlError));
+  for (const name of [
+    'https://%65xample.com', 'Читать HTTP://%65xample.com утром',
+    'Читать (WWW.%65xample.com)', 'https://%D1%80%D0%B8%D1%82%D0%BC.example',
+    'https://-%65xample.com'
+  ]) {
+    check(`Название с закодированным хостом «${name}» отклонено`, () => {
+      equal(M.getHabitNameError([], name), linkError);
+      rejects(() => M.addHabit([], name, 'blue', 'x'), linkError);
+    });
+  }
+  check('Длина проверяется раньше ссылки с закодированным хостом', () =>
+    rejects(() => M.addHabit([], `${'а'.repeat(60)} https://%65xample.com`, 'blue', 'x'), lengthError));
+  check('HTML проверяется раньше ссылки с закодированным хостом', () =>
+    rejects(() => M.addHabit([], '<b>https://%65xample.com</b>', 'blue', 'x'), htmlError));
+  check('Префикс без адреса или с неверным кодированием допустим', () => {
+    for (const name of ['Читать http://', 'Читать www.', 'https://%GG', 'https://%20', 'www.%2F']) {
+      equal(M.addHabit([], name, 'blue', 'x')[0].name, name);
+    }
+  });
+  check('Закодированный хост не меняет границы распознавания префиксов', () => {
+    for (const name of ['Читать xhttps://%65xample.com', 'Читать my-www.%65xample.com']) {
+      equal(M.addHabit([], name, 'blue', 'x')[0].name, name);
+    }
+  });
   for (const name of ['Обсудить www', 'Изучать example.com', 'Изучать my-www.example.com']) {
     check(`Название без ссылки «${name}» сохраняется`, () =>
       equal(M.addHabit([], name, 'blue', 'x')[0].name, name));
@@ -163,6 +187,12 @@
   check('Ранее сохранённое название со ссылкой загружается с цветом и отметкой', () => {
     const legacyHabits = [
       {id: 'link', name: 'Читать https://example.com', color: 'green', days: ['2026-11-24']}
+    ];
+    equal(M.validateData(JSON.parse(JSON.stringify(legacyHabits))), legacyHabits);
+  });
+  check('Ранее сохранённая привычка с закодированным хостом загружается с цветом и отметкой', () => {
+    const legacyHabits = [
+      {id: 'encoded-link', name: 'Читать https://%65xample.com', color: 'orange', days: ['2026-11-25']}
     ];
     equal(M.validateData(JSON.parse(JSON.stringify(legacyHabits))), legacyHabits);
   });
