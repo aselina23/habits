@@ -131,11 +131,12 @@
       title.append(info);
       row.append(title);
       for (const date of dates) {
-        const key = M.dateKey(date), checked = habit.days.includes(key);
+        const key = M.dateKey(date);
+        const {disabled, checked} = M.habitDayState(habit, key, todayKey);
         const cell = el('td','px-1 py-2.5');
         const button = el('button','check-day ritm-focus inline-grid size-11 place-items-center rounded-xl border border-solid border-ritm-control-outline bg-ritm-surface-container text-lg! leading-none! font-semibold! enabled:hover:brightness-95 disabled:cursor-default disabled:border-dashed disabled:border-ritm-on-surface-variant disabled:opacity-60 aria-pressed:border-transparent aria-pressed:bg-[color-mix(in_srgb,var(--habit-color)_65%,black)] aria-pressed:text-ritm-on-primary',checked ? '✓' : '');
         button.type = 'button';
-        button.disabled = key > todayKey;
+        button.disabled = disabled;
         button.dataset.day = key;
         if (!button.disabled && focusedRow?.dataset.id === habit.id && active.dataset.day === key) nextFocus = button;
         button.setAttribute('aria-label',`${habit.name}, ${format(date,{day:'numeric',month:'long',year:'numeric'})}`);

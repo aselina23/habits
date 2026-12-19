@@ -159,6 +159,31 @@
   check('Неделя начинается с понедельника и проходит границу года',() => equal(M.weekDates(new Date(2027,0,3)).map(M.dateKey),['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03']));
   check('Прошлая неделя',() => equal(M.dateKey(M.weekDates(new Date(2026,10,27),-1)[0]),'2026-11-16'));
   const weeklyToday = new Date(2026,11,2);
+  const habitWithFutureMark = {id: 'future-mark', name: 'Читать', color: 'blue', days: ['2026-12-01','2026-12-02','2026-12-03']};
+  check('Сохранённая отметка за будущий день скрыта, кнопка недоступна', () => {
+    equal(M.habitDayState(habitWithFutureMark, '2026-12-03', '2026-12-02'), {disabled:true, checked:false});
+  });
+  check('Сегодняшняя и прошедшая отметки видны, кнопки доступны', () => {
+    for (const day of ['2026-12-01','2026-12-02']) {
+      equal(M.habitDayState(habitWithFutureMark, day, '2026-12-02'), {disabled:false, checked:true});
+    }
+    equal(M.habitDayState(habitWithFutureMark, '2026-11-30', '2026-12-02'), {disabled:false, checked:false});
+  });
+  check('При наступлении даты сохранённая отметка появляется и входит в итоги', () => {
+    const day = '2026-12-03';
+    const before = M.weeklyProgress([habitWithFutureMark], weeklyToday);
+    const after = M.weeklyProgress([habitWithFutureMark], new Date(2026,11,3));
+    equal(M.habitDayState(habitWithFutureMark, day, day), {disabled:false, checked:true});
+    equal([before.completed, Object.hasOwn(before.byDay, day)], [2,false]);
+    equal([after.completed, after.byHabit[habitWithFutureMark.id], after.byDay[day]], [3,3,1]);
+    equal(M.progress([habitWithFutureMark], day).completed, 1);
+  });
+  check('Отрисовка будущего дня не удаляет отметку из сохранённых данных', () => {
+    const stored = JSON.stringify([habitWithFutureMark]);
+    const [habit] = M.validateData(JSON.parse(stored));
+    M.habitDayState(habit, '2026-12-03', '2026-12-02');
+    equal(JSON.stringify([habit]), stored);
+  });
   const weeklyHabits = [
     {...two[0],days:['2026-11-24','2026-11-30','2026-12-02']},
     {...two[1],days:['2026-11-29','2026-12-01']}

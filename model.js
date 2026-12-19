@@ -110,6 +110,11 @@
     if (!validDate(day) || day > today) throw new Error('Будущие даты отмечать нельзя.');
     return habits.map(h => h.id === id ? {...h, days:h.days.includes(day) ? h.days.filter(d => d !== day) : [...h.days,day]} : h);
   }
+  // Определяет доступность кнопки дня и видимость сохранённой отметки.
+  function habitDayState(habit, day, today) {
+    const disabled = day > today;
+    return {disabled, checked: !disabled && habit.days.includes(day)};
+  }
   function progress(habits, day) {
     const completed = habits.filter(h => h.days.includes(day)).length;
     return {completed, total:habits.length, percent:habits.length ? Math.round(completed / habits.length * 100) : 0};
@@ -135,5 +140,5 @@
     return {completed, total, percent:total ? Math.round(completed / total * 100) : 0, dayCount:days.length, byHabit, byDay};
   }
   function deleteHabit(habits, id) { return habits.filter(h => h.id !== id); }
-  root.HabitModel = {COLORS, dateKey, weekDates, addHabit, getHabitNameError, getHabitColorError, validateData, toggleDay, progress, weeklyProgress, deleteHabit};
+  root.HabitModel = {COLORS, dateKey, weekDates, addHabit, getHabitNameError, getHabitColorError, validateData, toggleDay, habitDayState, progress, weeklyProgress, deleteHabit};
 })(globalThis);
